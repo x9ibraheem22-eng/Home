@@ -1,0 +1,1978 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>طلبات البيت | القائمة العائلية المشتركة</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Cairo -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            900: '#14532d',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #f8fafc;
+            -webkit-tap-highlight-color: transparent;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .tab-content {
+            animation: fadeIn 0.2s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes dustDisintegrate {
+            0% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+                filter: blur(0px);
+            }
+            45% {
+                opacity: 0.7;
+                transform: scale(1.03) translateY(-4px);
+                filter: blur(2px);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(0.92) translateY(-18px);
+                filter: blur(10px);
+            }
+        }
+        .dust-vanish {
+            animation: dustDisintegrate 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body class="text-slate-800 pb-24 md:pb-8 select-none">
+
+    <!-- Top Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 text-white flex items-center justify-center shadow-md shadow-brand-500/20">
+                    <i class="fa-solid fa-basket-shopping text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg text-slate-900 leading-tight" id="header-house-name">طلبات البيت</h1>
+                    <div class="flex items-center gap-1.5 text-xs text-slate-500">
+                        <span id="header-sync-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                        <span id="header-sync-status">جاري الربط بالسحابة...</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Desktop Navigation -->
+            <nav class="hidden md:flex items-center gap-2 bg-slate-100 p-1 rounded-2xl">
+                <button onclick="switchTab('home')" data-tab="home" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-white text-brand-700 shadow-sm">
+                    <i class="fa-solid fa-house ml-1.5"></i> الرئيسية
+                </button>
+                <button onclick="openAddHubModal()" class="px-4 py-2 rounded-xl text-sm font-bold text-brand-700 hover:bg-white/70 transition-all">
+                    <i class="fa-solid fa-plus ml-1.5"></i> إضافة
+                </button>
+                <button onclick="switchTab('activity')" data-tab="activity" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all">
+                    <i class="fa-solid fa-clock-rotate-left ml-1.5"></i> النشاطات
+                </button>
+                <button onclick="switchTab('settings')" data-tab="settings" class="nav-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all">
+                    <i class="fa-solid fa-gear ml-1.5"></i> العائلة والإعدادات
+                </button>
+            </nav>
+
+            <!-- User Profile / Quick Share -->
+            <div class="flex items-center gap-2">
+                <button onclick="switchTab('settings')" class="flex items-center gap-2 bg-brand-50 hover:bg-brand-100 text-brand-700 px-3 py-1.5 rounded-xl text-xs font-bold border border-brand-200 transition">
+                    <i class="fa-solid fa-users"></i>
+                    <span id="header-user-name" class="max-w-[90px] truncate">عضو العائلة</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-5xl mx-auto px-4 pt-6">
+
+        <!-- Loading Screen -->
+        <div id="loading-screen" class="flex flex-col items-center justify-center py-20">
+            <div class="w-12 h-12 border-4 border-brand-200 border-t-brand-600 rounded-full animate-spin mb-4"></div>
+            <p class="text-slate-600 font-semibold">جاري الاتصال بقاعدة البيانات السحابية...</p>
+        </div>
+
+        <!-- ==================== TAB 1: HOME (CATEGORIES) ==================== -->
+        <section id="tab-home" class="tab-content hidden">
+            <!-- Summary Banner -->
+            <div class="bg-gradient-to-l from-slate-900 to-slate-800 rounded-3xl p-6 text-white mb-6 shadow-lg relative overflow-hidden">
+                <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <span class="inline-block px-3 py-1 bg-white/10 rounded-full text-xs font-medium mb-2 text-brand-300">
+                            <i class="fa-solid fa-cloud ml-1"></i> القائمة العائلية السحابية المشتركة
+                        </span>
+                        <h2 class="text-2xl font-bold mb-1">مرحباً، <span id="welcome-user-name">بك</span>!</h2>
+                        <p class="text-slate-300 text-sm">لديك <strong id="total-remaining-count" class="text-white text-base">0</strong> منتجات غير مكتملة من أصل <strong id="total-all-count" class="text-white">0</strong>.</p>
+                    </div>
+                    <div>
+                        <button onclick="openAddHubModal()" class="w-full sm:w-auto bg-brand-500 hover:bg-brand-600 text-white px-7 py-3.5 rounded-2xl font-extrabold text-base shadow-lg shadow-brand-500/30 flex items-center justify-center gap-2.5 transition active:scale-95">
+                            <i class="fa-solid fa-plus text-lg"></i> إضافة
+                        </button>
+                    </div>
+                </div>
+                <i class="fa-solid fa-cart-shopping absolute -bottom-6 -left-6 text-9xl text-white/5 rotate-12 pointer-events-none"></i>
+            </div>
+
+            <!-- Categories Header -->
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-slate-800">أقسام البيت (<span id="categories-count">0</span>)</h3>
+                <span class="text-xs text-slate-400">اضغط على أي قسم لبدء التسوق</span>
+            </div>
+
+            <!-- Categories Grid -->
+            <div id="categories-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5">
+                <!-- Populated dynamically -->
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: CATEGORY SHOPPING VIEW ==================== -->
+        <section id="tab-category-view" class="tab-content hidden">
+            <div id="cat-view-header-card" class="bg-white rounded-3xl border border-slate-200 p-5 mb-4 shadow-xs flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3.5">
+                    <button onclick="switchTab('home')" class="w-11 h-11 rounded-2xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-700 transition active:scale-95" title="العودة للرئيسية">
+                        <i class="fa-solid fa-arrow-right text-lg"></i>
+                    </button>
+                    <div>
+                        <h2 id="cat-view-title" class="text-xl sm:text-2xl font-extrabold text-slate-900 flex items-center gap-2"></h2>
+                        <p id="cat-view-remaining" class="text-sm font-semibold text-brand-600 mt-0.5"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Clean Shopping Checklist -->
+            <div id="cat-shopping-list" class="space-y-2.5"></div>
+        </section>
+
+        <!-- ==================== TAB 3: ADD PRODUCTS WORKFLOW ==================== -->
+        <section id="tab-add-products" class="tab-content hidden">
+            <!-- Step 1: Select Target Category -->
+            <div id="add-step-select-category" class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm">
+                <div class="flex items-center gap-3 mb-5">
+                    <button onclick="switchTab('home')" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 transition">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900">إضافة منتجات</h2>
+                        <p class="text-xs text-slate-500">الخطوة 1: اختر القسم الذي تريد إضافة المنتجات إليه</p>
+                    </div>
+                </div>
+
+                <div id="select-target-category-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+            </div>
+
+            <!-- Step 2: Add Products (Manual + Camera/Gallery OCR) -->
+            <div id="add-step-input-products" class="hidden space-y-5">
+                <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <button onclick="backToSelectCategoryStep()" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 transition">
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                        <div>
+                            <span class="text-xs text-slate-400 block">الإضافة إلى قسم:</span>
+                            <h2 id="chosen-target-cat-title" class="text-lg font-extrabold text-slate-900 flex items-center gap-2"></h2>
+                        </div>
+                    </div>
+                    <button onclick="backToSelectCategoryStep()" class="text-xs font-bold text-brand-700 bg-brand-50 hover:bg-brand-100 px-3 py-2 rounded-xl transition">
+                        تغيير القسم
+                    </button>
+                </div>
+
+                <!-- Option A: Manual Entry Card -->
+                <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm">
+                    <h3 class="font-bold text-base text-slate-900 mb-4 flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-lg bg-brand-100 text-brand-700 flex items-center justify-center text-xs"><i class="fa-solid fa-keyboard"></i></span>
+                        إضافة منتج يدوياً
+                    </h3>
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">اسم المنتج *</label>
+                            <input type="text" id="manual-item-name" placeholder="مثال: صدور دجاج، سبكتي، طماطم..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-brand-500">
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">الكمية</label>
+                                <input type="text" id="manual-item-qty" value="1" placeholder="1" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-brand-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">وحدة القياس</label>
+                                <select id="manual-item-unit" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-sm focus:outline-none focus:border-brand-500">
+                                    <option value="">بدون وحدة</option>
+                                    <option value="kg">كيلوغرام (kg)</option>
+                                    <option value="غرام">غرام (g)</option>
+                                    <option value="لتر">لتر</option>
+                                    <option value="مل">مل</option>
+                                    <option value="حبة">حبة</option>
+                                    <option value="علبة">علبة</option>
+                                    <option value="كيس">كيس</option>
+                                    <option value="باكيت">باكيت</option>
+                                    <option value="ربطة">ربطة</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">ملاحظات اختيارية</label>
+                            <input type="text" id="manual-item-notes" placeholder="مثال: طازج، حجم كبير..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-brand-500">
+                        </div>
+                        <button onclick="saveManualProductToTargetCategory()" class="w-full bg-brand-600 hover:bg-brand-700 text-white py-3.5 rounded-2xl font-bold text-sm shadow-md shadow-brand-600/20 flex items-center justify-center gap-2 transition active:scale-95">
+                            <i class="fa-solid fa-plus"></i> حفظ المنتج في القسم
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Option B: Camera & Gallery OCR AI Scanner -->
+                <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm">
+                    <h3 class="font-bold text-base text-slate-900 mb-1 flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center text-xs"><i class="fa-solid fa-camera"></i></span>
+                        تصوير ورقة الطلبات (OCR بالذكاء الاصطناعي)
+                    </h3>
+                    <p class="text-xs text-slate-500 mb-4">صوّر ورقة الطلبات أو اختر صورة من المعرض لاستخراج المنتجات والكميات ومراجعتها قبل الحفظ في هذا القسم.</p>
+
+                    <div id="ocr-upload-box" class="border-2 border-dashed border-slate-300 hover:border-brand-500 rounded-3xl p-6 text-center bg-slate-50/50 transition">
+                        <input type="file" id="camera-input" accept="image/*" capture="environment" class="hidden" onchange="handleImageSelected(event)">
+                        <input type="file" id="gallery-input" accept="image/*" class="hidden" onchange="handleImageSelected(event)">
+                        
+                        <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                            <button onclick="document.getElementById('camera-input').click()" class="w-full sm:w-auto bg-slate-900 hover:bg-slate-800 text-white px-5 py-3.5 rounded-2xl font-bold text-sm shadow-md flex items-center justify-center gap-2 transition active:scale-95">
+                                <i class="fa-solid fa-camera text-base"></i> فتح الكاميرا وتصوير الورقة
+                            </button>
+                            <button onclick="document.getElementById('gallery-input').click()" class="w-full sm:w-auto bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 px-5 py-3.5 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 transition active:scale-95">
+                                <i class="fa-solid fa-images text-base text-brand-600"></i> اختيار صورة من المعرض
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Image Preview & OCR Review -->
+                    <div id="ocr-preview-section" class="hidden mt-5 space-y-4">
+                        <div class="relative max-w-sm mx-auto rounded-2xl overflow-hidden border border-slate-200 shadow-md bg-slate-900">
+                            <img id="ocr-image-preview" src="" alt="ورقة الطلبات" class="w-full max-h-64 object-contain mx-auto">
+                            <button onclick="resetOCR()" class="absolute top-3 left-3 bg-black/60 hover:bg-black/80 text-white w-9 h-9 rounded-full flex items-center justify-center backdrop-blur-sm transition" title="إزالة الصورة">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+
+                        <div id="ocr-loading" class="hidden py-6 text-center">
+                            <div class="w-10 h-10 border-4 border-brand-200 border-t-brand-600 rounded-full animate-spin mx-auto mb-3"></div>
+                            <p class="font-bold text-sm text-slate-800">جاري قراءة الورقة واستخراج المنتجات بالذكاء الاصطناعي...</p>
+                        </div>
+
+                        <div id="ocr-results-section" class="hidden space-y-4 pt-4 border-t border-slate-200">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h4 class="font-bold text-base text-slate-900">مراجعة المنتجات المستخرجة</h4>
+                                    <p class="text-xs text-slate-500">عدّل أي اسم أو كمية قبل الحفظ في القسم المختار</p>
+                                </div>
+                                <button onclick="addEmptyOcrRow()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3 py-2 rounded-xl">
+                                    + سطر جديد
+                                </button>
+                            </div>
+
+                            <div id="ocr-items-list" class="space-y-2.5"></div>
+
+                            <div class="flex flex-col sm:flex-row gap-3 pt-2">
+                                <button onclick="saveOcrItemsToDatabase()" class="flex-1 bg-brand-600 hover:bg-brand-700 text-white py-3.5 rounded-2xl font-bold text-sm shadow-lg shadow-brand-600/20 flex items-center justify-center gap-2 transition">
+                                    <i class="fa-solid fa-check-double"></i> حفظ جميع المنتجات في القسم (<span id="ocr-valid-count">0</span>)
+                                </button>
+                                <button onclick="resetOCR()" class="px-5 py-3.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-2xl font-bold text-sm transition">
+                                    إلغاء
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 4: MANAGE CATEGORIES & PRODUCTS ==================== -->
+        <section id="tab-manage" class="tab-content hidden">
+            <div class="flex items-center justify-between gap-3 mb-5">
+                <div class="flex items-center gap-3">
+                    <button onclick="switchTab('home')" class="w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-50">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900">إدارة الأقسام والمنتجات</h2>
+                        <p class="text-xs text-slate-500">تعديل وحذف الأقسام والمنتجات الموجودة</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Manage Mode Switcher -->
+            <div class="flex gap-2 bg-white p-1.5 rounded-2xl border border-slate-200 mb-5">
+                <button onclick="setManageSubTab('products')" id="manage-sub-products-btn" class="flex-1 py-2.5 rounded-xl text-sm font-bold bg-slate-900 text-white transition">
+                    تعديل وحذف المنتجات (<span id="manage-products-count">0</span>)
+                </button>
+                <button onclick="setManageSubTab('categories')" id="manage-sub-categories-btn" class="flex-1 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
+                    تعديل وحذف الأقسام (<span id="manage-categories-count">0</span>)
+                </button>
+            </div>
+
+            <!-- Manage Products Panel -->
+            <div id="manage-products-panel" class="space-y-4">
+                <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+                    <div class="flex flex-col sm:flex-row gap-2.5">
+                        <div class="relative flex-1">
+                            <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                            <input type="text" id="manage-search-input" oninput="renderManageProducts()" placeholder="ابحث عن منتج لتعديله أو حذفه..." class="w-full bg-slate-50 border border-slate-200 rounded-xl pr-10 pl-4 py-2.5 text-sm focus:outline-none focus:border-brand-500">
+                        </div>
+                        <select id="manage-filter-category" onchange="renderManageProducts()" class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:border-brand-500">
+                            <option value="all">كل الأقسام</option>
+                        </select>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                        <button onclick="confirmBulkAction('uncheckAll')" class="text-xs font-semibold text-amber-600 hover:bg-amber-50 px-3 py-1.5 rounded-lg transition">
+                            <i class="fa-solid fa-rotate-left ml-1"></i> إعادة تعيين علامات الشراء
+                        </button>
+                        <button onclick="confirmBulkAction('deleteBought')" class="text-xs font-semibold text-rose-600 hover:bg-rose-50 px-3 py-1.5 rounded-lg transition">
+                            <i class="fa-solid fa-trash-can ml-1"></i> حذف جميع المنتجات المكتملة
+                        </button>
+                    </div>
+                </div>
+
+                <div id="manage-products-list" class="space-y-2.5"></div>
+            </div>
+
+            <!-- Manage Categories Panel -->
+            <div id="manage-categories-panel" class="hidden space-y-3">
+                <div class="flex justify-end mb-2">
+                    <button onclick="openCategoryModal()" class="bg-brand-600 hover:bg-brand-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5">
+                        <i class="fa-solid fa-plus"></i> قسم جديد
+                    </button>
+                </div>
+                <div id="manage-categories-list" class="space-y-2.5"></div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 5: ACTIVITY LOG ==================== -->
+        <section id="tab-activity" class="tab-content hidden">
+            <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm">
+                <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900">سجل نشاطات العائلة</h2>
+                        <p class="text-xs text-slate-500">متابعة لحظية لكل الإضافات، التعديلات، وعمليات الشراء في السحابة</p>
+                    </div>
+                    <span class="text-xs bg-slate-100 text-slate-600 px-3 py-1 rounded-full font-semibold">آخر 50 عملية</span>
+                </div>
+
+                <div id="activity-list" class="space-y-3"></div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 6: FAMILY & SETTINGS ==================== -->
+        <section id="tab-settings" class="tab-content hidden">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <!-- User Profile Card -->
+                <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm">
+                    <h3 class="font-bold text-lg text-slate-900 mb-1">ملفك الشخصي</h3>
+                    <p class="text-xs text-slate-500 mb-4">يظهر اسمك لباقي أفراد العائلة عند إضافة أو شراء أي منتج</p>
+                    
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">اسمك في التطبيق</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="settings-user-name" placeholder="مثال: أحمد، ماما، سارة..." class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-brand-500">
+                                <button onclick="updateUserName()" class="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2.5 rounded-xl text-sm font-bold transition">حفظ</button>
+                            </div>
+                        </div>
+                        <div class="pt-2">
+                            <span class="text-xs text-slate-400">معرف المستخدم السحابي الكامل:</span>
+                            <code id="settings-user-id" class="block text-[11px] bg-slate-100 p-2 rounded-lg text-slate-600 mt-1 break-all select-all"></code>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Household Sharing Card -->
+                <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm">
+                    <h3 class="font-bold text-lg text-slate-900 mb-1">مساحة البيت المشتركة</h3>
+                    <p class="text-xs text-slate-500 mb-4">شارك رمز البيت مع أفراد عائلتك ليتزامن الجميع في نفس القائمة فوراً</p>
+
+                    <div class="bg-brand-50 border border-brand-200 rounded-2xl p-4 mb-4">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold text-brand-800">اسم مساحة البيت الحالية:</span>
+                            <button onclick="renameHouseholdPrompt()" class="text-xs text-brand-700 underline font-semibold">تغيير الاسم</button>
+                        </div>
+                        <p id="settings-house-name" class="font-bold text-base text-slate-900 mb-3">بيت العائلة</p>
+
+                        <label class="block text-xs font-bold text-brand-800 mb-1">رمز الدعوة (شارك هذا الرمز):</label>
+                        <div class="flex items-center gap-2">
+                            <input type="text" id="settings-house-code" readonly class="flex-1 bg-white border border-brand-200 rounded-xl px-3 py-2 text-sm font-mono font-bold text-center text-slate-800 select-all">
+                            <button onclick="copyInviteCode()" class="bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
+                                <i class="fa-regular fa-copy"></i> نسخ
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Join Another Household -->
+                    <div class="pt-3 border-t border-slate-100">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">الانضمام إلى مساحة بيت أخرى</label>
+                        <div class="flex gap-2">
+                            <input type="text" id="join-house-input" placeholder="أدخل رمز الدعوة هنا..." class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-mono focus:outline-none focus:border-brand-500">
+                            <button onclick="joinHouseholdByCode()" class="bg-slate-800 hover:bg-slate-900 text-white px-4 py-2.5 rounded-xl text-sm font-bold transition">انضمام</button>
+                        </div>
+                        <button onclick="createNewHousehold()" class="mt-3 text-xs text-brand-700 hover:underline font-bold flex items-center gap-1">
+                            <i class="fa-solid fa-plus-circle"></i> إنشاء مساحة بيت جديدة مستقلة
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Bottom Mobile Navigation Bar -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-40 px-2 py-1.5 shadow-[0_-4px_20px_rgba(0,0,0,0.05)]">
+        <div class="flex items-center justify-around">
+            <button onclick="switchTab('home')" data-tab="home" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 px-3 rounded-xl text-brand-600 font-bold">
+                <i class="fa-solid fa-house text-lg mb-0.5"></i>
+                <span class="text-[11px]">الرئيسية</span>
+            </button>
+            <button onclick="openAddHubModal()" class="flex flex-col items-center justify-center -mt-5">
+                <div class="w-12 h-12 rounded-2xl bg-brand-600 text-white flex items-center justify-center shadow-lg shadow-brand-600/30 border-4 border-white">
+                    <i class="fa-solid fa-plus text-xl"></i>
+                </div>
+                <span class="text-[11px] font-extrabold text-brand-700 mt-0.5">إضافة</span>
+            </button>
+            <button onclick="switchTab('activity')" data-tab="activity" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 px-3 rounded-xl text-slate-500 font-medium">
+                <i class="fa-solid fa-clock-rotate-left text-lg mb-0.5"></i>
+                <span class="text-[11px]">النشاطات</span>
+            </button>
+            <button onclick="switchTab('settings')" data-tab="settings" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 px-3 rounded-xl text-slate-500 font-medium">
+                <i class="fa-solid fa-gear text-lg mb-0.5"></i>
+                <span class="text-[11px]">الإعدادات</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ==================== MODALS ==================== -->
+
+    <!-- 0. Main (+ إضافة) Action Menu Modal -->
+    <div id="add-hub-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden flex items-end sm:items-center justify-center p-4" onclick="if(event.target === this) closeModal('add-hub-modal')">
+        <div class="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl space-y-3">
+            <div class="flex items-center justify-between mb-2">
+                <h3 class="font-extrabold text-lg text-slate-900">ماذا تريد أن تفعل؟</h3>
+                <button onclick="closeModal('add-hub-modal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center hover:bg-slate-200">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <button onclick="closeModal('add-hub-modal'); openCategoryModal();" class="w-full p-4 rounded-2xl border border-slate-200 hover:border-brand-500 hover:bg-brand-50/40 flex items-center gap-4 text-right transition group">
+                <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl shrink-0 group-hover:scale-105 transition">
+                    <i class="fa-solid fa-folder-plus"></i>
+                </div>
+                <div>
+                    <h4 class="font-bold text-slate-900 text-base">1. إضافة قسم جديد</h4>
+                    <p class="text-xs text-slate-500">إنشاء قسم جديد للبيت مع اختيار اسم وأيقونة</p>
+                </div>
+            </button>
+
+            <button onclick="closeModal('add-hub-modal'); startAddProductsFlow();" class="w-full p-4 rounded-2xl border border-slate-200 hover:border-brand-500 hover:bg-brand-50/40 flex items-center gap-4 text-right transition group">
+                <div class="w-12 h-12 rounded-2xl bg-brand-100 text-brand-600 flex items-center justify-center text-xl shrink-0 group-hover:scale-105 transition">
+                    <i class="fa-solid fa-basket-shopping"></i>
+                </div>
+                <div>
+                    <h4 class="font-bold text-slate-900 text-base">2. إضافة منتجات</h4>
+                    <p class="text-xs text-slate-500">اختر القسم ثم أضف يدوياً أو بتصوير ورقة الطلبات</p>
+                </div>
+            </button>
+
+            <button onclick="closeModal('add-hub-modal'); switchTab('manage');" class="w-full p-4 rounded-2xl border border-slate-200 hover:border-slate-400 hover:bg-slate-50 flex items-center gap-4 text-right transition group">
+                <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-700 flex items-center justify-center text-xl shrink-0 group-hover:scale-105 transition">
+                    <i class="fa-solid fa-sliders"></i>
+                </div>
+                <div>
+                    <h4 class="font-bold text-slate-900 text-base">إدارة الأقسام والمنتجات</h4>
+                    <p class="text-xs text-slate-500">تعديل أو حذف الأقسام والمنتجات الموجودة</p>
+                </div>
+            </button>
+        </div>
+    </div>
+
+    <!-- 1. Add / Edit Category Modal -->
+    <div id="category-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl animate-fadeIn">
+            <div class="flex items-center justify-between mb-4">
+                <h3 id="category-modal-title" class="font-bold text-lg text-slate-900">قسم جديد</h3>
+                <button onclick="closeModal('category-modal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center hover:bg-slate-200">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <input type="hidden" id="edit-category-id">
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">اسم القسم</label>
+                    <input type="text" id="category-name-input" placeholder="مثال: العشاء، اللحوم، التنظيف..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-brand-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">اختر أيقونة القسم</label>
+                    <div id="emoji-picker-grid" class="grid grid-cols-6 gap-2 bg-slate-50 p-3 rounded-2xl border border-slate-200 max-h-44 overflow-y-auto"></div>
+                    <input type="hidden" id="category-icon-input" value="🛒">
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button onclick="saveCategory()" class="flex-1 bg-brand-600 hover:bg-brand-700 text-white py-3 rounded-xl font-bold text-sm transition">حفظ القسم</button>
+                    <button onclick="closeModal('category-modal')" class="px-5 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold text-sm transition">إلغاء</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Edit Item Modal -->
+    <div id="item-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 id="item-modal-title" class="font-bold text-lg text-slate-900">تعديل المنتج</h3>
+                <button onclick="closeModal('item-modal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center hover:bg-slate-200">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <input type="hidden" id="edit-item-id">
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">اسم المنتج *</label>
+                    <input type="text" id="item-name-input" placeholder="مثال: صدور دجاج، حليب، طماطم..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-brand-500">
+                </div>
+                
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">الكمية</label>
+                        <input type="text" id="item-qty-input" value="1" placeholder="1" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-brand-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">وحدة القياس</label>
+                        <select id="item-unit-input" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 text-sm focus:outline-none focus:border-brand-500">
+                            <option value="">بدون وحدة</option>
+                            <option value="kg">كيلوغرام (kg)</option>
+                            <option value="غرام">غرام (g)</option>
+                            <option value="لتر">لتر</option>
+                            <option value="مل">مل</option>
+                            <option value="حبة">حبة</option>
+                            <option value="علبة">علبة</option>
+                            <option value="كيس">كيس</option>
+                            <option value="باكيت">باكيت</option>
+                            <option value="ربطة">ربطة</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">القسم</label>
+                    <select id="item-category-input" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-brand-500"></select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">ملاحظات اختيارية</label>
+                    <input type="text" id="item-notes-input" placeholder="مثال: طازج، قليل الدسم..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-brand-500">
+                </div>
+
+                <div class="flex gap-2 pt-2">
+                    <button onclick="saveEditedItem()" class="flex-1 bg-brand-600 hover:bg-brand-700 text-white py-3 rounded-xl font-bold text-sm transition">حفظ التعديلات</button>
+                    <button onclick="closeModal('item-modal')" class="px-5 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold text-sm transition">إلغاء</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Custom Confirmation Modal -->
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl text-center">
+            <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-3 text-xl">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 id="confirm-title" class="font-bold text-lg text-slate-900 mb-1">تأكيد العملية</h3>
+            <p id="confirm-message" class="text-sm text-slate-500 mb-5">هل أنت متأكد من المتابعة؟</p>
+            <div class="flex gap-2">
+                <button id="confirm-yes-btn" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white py-2.5 rounded-xl font-bold text-sm transition">نعم، متأكد</button>
+                <button onclick="closeModal('confirm-modal')" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 py-2.5 rounded-xl font-bold text-sm transition">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. Custom Prompt Modal -->
+    <div id="prompt-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl">
+            <h3 id="prompt-title" class="font-bold text-lg text-slate-900 mb-2">أدخل القيمة</h3>
+            <input type="text" id="prompt-input" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm mb-4 focus:outline-none focus:border-brand-500">
+            <div class="flex gap-2">
+                <button id="prompt-save-btn" class="flex-1 bg-brand-600 hover:bg-brand-700 text-white py-2.5 rounded-xl font-bold text-sm transition">حفظ</button>
+                <button onclick="closeModal('prompt-modal')" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 py-2.5 rounded-xl font-bold text-sm transition">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none w-full max-w-sm px-4"></div>
+
+    <!-- ==================== FIREBASE CLOUD SYNC ENGINE ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { 
+            getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, 
+            onSnapshot, collection, getDocs, writeBatch 
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Environment Globals
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        let firebaseConfig = null;
+        try {
+            if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                firebaseConfig = typeof __firebase_config === 'string'
+                    ? JSON.parse(__firebase_config)
+                    : __firebase_config;
+            }
+        } catch (e) {
+            console.error("Error parsing __firebase_config:", e);
+        }
+
+        // Global Cloud State
+        let app = null;
+        let auth = null;
+        let db = null;
+        let currentUser = null;
+        let userProfile = { name: 'عضو العائلة', householdId: '' };
+        let householdData = { name: 'بيت العائلة', code: '' };
+
+        let categories = [];
+        let items = [];
+        let activities = [];
+
+        let activeTab = 'home';
+        let activeCategoryViewId = null;
+        let targetAddCategoryId = null;
+        let ocrExtractedItems = [];
+
+        let unsubCategories = null;
+        let unsubItems = null;
+        let unsubActivities = null;
+        let unsubHouse = null;
+
+        const DEFAULT_CATEGORIES = [
+            { name: 'العشاء', icon: '🍽️' },
+            { name: 'اللحوم والدجاج', icon: '🥩' },
+            { name: 'الخضروات', icon: '🥬' },
+            { name: 'الفواكه', icon: '🍎' },
+            { name: 'الألبان والأجبان', icon: '🥛' },
+            { name: 'التنظيف', icon: '🧹' },
+            { name: 'المشروبات', icon: '🧃' },
+            { name: 'المخبوزات', icon: '🍞' },
+            { name: 'احتياجات أخرى', icon: '🛒' }
+        ];
+
+        const EMOJI_LIST = ['🍽️','🥩','🥬','🍎','🥛','🧹','🧃','🍞','🛒','🐟','🥚','🧀','🍚','🍝','🥫','🧂','🫒','🍯','☕','🍫','🧴','🧻','🧼','💊','👶','🐾','🛠️','💡'];
+
+        // ==================== INITIALIZATION & AUTH ====================
+        async function initFirebaseApp() {
+            populateEmojiPicker();
+
+            if (!firebaseConfig || !firebaseConfig.apiKey) {
+                setSyncStatus('تعذر العثور على إعدادات السحابة', false);
+                document.getElementById('loading-screen').innerHTML = `
+                    <div class="bg-white p-8 rounded-3xl border border-rose-200 text-center max-w-md">
+                        <i class="fa-solid fa-cloud-slash text-3xl text-rose-500 mb-3"></i>
+                        <h3 class="font-bold text-slate-900 mb-1">إعدادات Firebase غير متوفرة</h3>
+                        <p class="text-xs text-slate-500">يرجى التأكد من تفعيل إعدادات قاعدة البيانات السحابية في البيئة.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            try {
+                app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                // RULE 3: Authenticate FIRST before any Firestore operations
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                currentUser = auth.currentUser;
+                if (!currentUser) throw new Error("فشل تسجيل الدخول السحابي");
+
+                document.getElementById('settings-user-id').textContent = currentUser.uid;
+                await loadOrCreateUserProfile();
+
+                document.getElementById('loading-screen').classList.add('hidden');
+                switchTab('home');
+                setSyncStatus('متصل ومزامن سحابياً', true);
+            } catch (error) {
+                console.error("Firebase Init Error:", error);
+                setSyncStatus('خطأ في الاتصال السحابي', false);
+                document.getElementById('loading-screen').innerHTML = `
+                    <div class="bg-white p-8 rounded-3xl border border-rose-200 text-center max-w-md">
+                        <i class="fa-solid fa-triangle-exclamation text-3xl text-rose-500 mb-3"></i>
+                        <h3 class="font-bold text-slate-900 mb-1">تعذر الاتصال بقاعدة البيانات</h3>
+                        <p class="text-xs text-slate-500 mb-4">${escapeHtml(error.message)}</p>
+                        <button onclick="location.reload()" class="bg-brand-600 text-white px-5 py-2.5 rounded-xl text-xs font-bold">إعادة المحاولة</button>
+                    </div>
+                `;
+            }
+        }
+
+        function setSyncStatus(text, isConnected = true) {
+            const textEl = document.getElementById('header-sync-status');
+            const dotEl = document.getElementById('header-sync-dot');
+            if (textEl) textEl.textContent = text;
+            if (dotEl) {
+                dotEl.className = isConnected
+                    ? 'w-2 h-2 rounded-full bg-brand-500 animate-pulse'
+                    : 'w-2 h-2 rounded-full bg-rose-500';
+            }
+        }
+
+        function generateInviteCode() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let code = 'HOME-';
+            for (let i = 0; i < 6; i++) {
+                code += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return code;
+        }
+
+        async function loadOrCreateUserProfile() {
+            if (!currentUser) return;
+            // RULE 1: Private user path: /artifacts/{appId}/users/{userId}/{collectionName}
+            const userDocRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'main');
+            const snap = await getDoc(userDocRef);
+
+            if (snap.exists() && snap.data().householdId) {
+                userProfile = {
+                    name: snap.data().name || 'عضو العائلة',
+                    householdId: snap.data().householdId
+                };
+            } else {
+                const newHouseId = generateInviteCode();
+                userProfile = {
+                    name: 'عضو العائلة',
+                    householdId: newHouseId
+                };
+                await setDoc(userDocRef, userProfile);
+                await setupNewHousehold(newHouseId, 'بيت العائلة');
+            }
+
+            updateProfileUI();
+            subscribeToHouseholdData(userProfile.householdId);
+        }
+
+        async function setupNewHousehold(houseId, houseName) {
+            if (!currentUser) return;
+            const newHouseObj = {
+                name: houseName,
+                code: houseId,
+                createdAt: Date.now(),
+                createdBy: currentUser.uid
+            };
+            // RULE 1: Public data path: /artifacts/{appId}/public/data/{collectionName}
+            const houseRef = doc(db, 'artifacts', appId, 'public', 'data', 'households', houseId);
+            await setDoc(houseRef, newHouseObj);
+
+            const catCol = collection(db, 'artifacts', appId, 'public', 'data', `house_${houseId}_categories`);
+            for (let i = 0; i < DEFAULT_CATEGORIES.length; i++) {
+                await addDoc(catCol, {
+                    name: DEFAULT_CATEGORIES[i].name,
+                    icon: DEFAULT_CATEGORIES[i].icon,
+                    createdAt: Date.now() + i
+                });
+            }
+
+            await logActivityForHouse(houseId, `أنشأ مساحة "${houseName}"`);
+        }
+
+        // ==================== REAL-TIME FIRESTORE LISTENERS ====================
+        function subscribeToHouseholdData(houseId) {
+            if (!currentUser || !houseId) return;
+
+            if (unsubHouse) unsubHouse();
+            if (unsubCategories) unsubCategories();
+            if (unsubItems) unsubItems();
+            if (unsubActivities) unsubActivities();
+
+            // 1. Household Metadata Listener
+            const houseRef = doc(db, 'artifacts', appId, 'public', 'data', 'households', houseId);
+            unsubHouse = onSnapshot(houseRef, (docSnap) => {
+                if (docSnap.exists()) {
+                    householdData = docSnap.data();
+                } else {
+                    householdData = { name: 'بيت العائلة', code: houseId };
+                }
+                document.getElementById('header-house-name').textContent = householdData.name || 'طلبات البيت';
+                document.getElementById('settings-house-name').textContent = householdData.name || 'بيت العائلة';
+                document.getElementById('settings-house-code').value = houseId;
+            }, (err) => {
+                console.error("House listener error:", err);
+            });
+
+            // 2. Categories Listener (RULE 2: Simple collection query, sort in JS)
+            const catCol = collection(db, 'artifacts', appId, 'public', 'data', `house_${houseId}_categories`);
+            unsubCategories = onSnapshot(catCol, (snapshot) => {
+                categories = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                categories.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+
+                renderCategories();
+                updateCategoryDropdowns();
+                renderSelectTargetCategories();
+                if (activeTab === 'category-view' && activeCategoryViewId) {
+                    renderCategoryShoppingView();
+                }
+                if (activeTab === 'manage') {
+                    renderManageCategories();
+                    renderManageProducts();
+                }
+            }, (err) => {
+                console.error("Categories listener error:", err);
+                showToast('خطأ في مزامنة الأقسام', 'error');
+            });
+
+            // 3. Items Listener (RULE 2: Simple collection query, sort in JS)
+            const itemsCol = collection(db, 'artifacts', appId, 'public', 'data', `house_${houseId}_items`);
+            unsubItems = onSnapshot(itemsCol, (snapshot) => {
+                items = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                items.sort((a, b) => {
+                    if (a.bought !== b.bought) return a.bought ? 1 : -1;
+                    return (b.createdAt || 0) - (a.createdAt || 0);
+                });
+
+                updateDashboardSummary();
+                renderCategories();
+                updateCategoryDropdowns();
+                if (activeTab === 'category-view' && activeCategoryViewId) {
+                    renderCategoryShoppingView();
+                }
+                if (activeTab === 'manage') {
+                    renderManageProducts();
+                }
+            }, (err) => {
+                console.error("Items listener error:", err);
+                showToast('خطأ في مزامنة المنتجات', 'error');
+            });
+
+            // 4. Activity Log Listener (RULE 2: Simple collection query, sort in JS)
+            const actCol = collection(db, 'artifacts', appId, 'public', 'data', `house_${houseId}_activities`);
+            unsubActivities = onSnapshot(actCol, (snapshot) => {
+                activities = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                activities.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+                renderActivities();
+            }, (err) => {
+                console.error("Activities listener error:", err);
+            });
+        }
+
+        // ==================== CLOUD ACTIVITY LOGGING ====================
+        async function logActivity(actionText) {
+            if (!userProfile.householdId) return;
+            await logActivityForHouse(userProfile.householdId, actionText);
+        }
+
+        async function logActivityForHouse(houseId, actionText) {
+            if (!currentUser || !houseId) return;
+            try {
+                const actCol = collection(db, 'artifacts', appId, 'public', 'data', `house_${houseId}_activities`);
+                await addDoc(actCol, {
+                    userName: userProfile.name || 'عضو العائلة',
+                    userId: currentUser.uid,
+                    action: actionText,
+                    timestamp: Date.now()
+                });
+            } catch (e) {
+                console.error("Failed to log cloud activity:", e);
+            }
+        }
+
+        // ==================== UI RENDERING ====================
+        function updateProfileUI() {
+            const name = userProfile.name || 'عضو العائلة';
+            document.getElementById('header-user-name').textContent = name;
+            document.getElementById('welcome-user-name').textContent = name;
+            document.getElementById('settings-user-name').value = name;
+        }
+
+        function updateDashboardSummary() {
+            const total = items.length;
+            const remaining = items.filter(i => !i.bought).length;
+            document.getElementById('total-all-count').textContent = total;
+            document.getElementById('total-remaining-count').textContent = remaining;
+        }
+
+        function renderCategories() {
+            const grid = document.getElementById('categories-grid');
+            document.getElementById('categories-count').textContent = categories.length;
+
+            if (categories.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full bg-white rounded-3xl p-8 text-center border border-slate-200">
+                        <p class="text-slate-500 text-sm mb-3">لا توجد أقسام حالياً. ابدأ بإنشاء قسم جديد!</p>
+                        <button onclick="openCategoryModal()" class="bg-brand-600 text-white px-4 py-2 rounded-xl text-sm font-bold">+ إنشاء قسم</button>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = categories.map(cat => {
+                const catItems = items.filter(i => i.categoryId === cat.id);
+                const totalCount = catItems.length;
+                const boughtCount = catItems.filter(i => i.bought).length;
+                const remainingCount = totalCount - boughtCount;
+
+                return `
+                <div onclick="openCategoryShoppingView('${cat.id}')" class="group bg-white hover:border-brand-400 border border-slate-200 rounded-3xl p-5 shadow-xs hover:shadow-md transition-all cursor-pointer flex flex-col justify-between active:scale-98">
+                    <div>
+                        <div class="w-12 h-12 rounded-2xl bg-slate-50 group-hover:bg-brand-50 flex items-center justify-center text-2xl mb-3 transition-colors">
+                            ${cat.icon || '🛒'}
+                        </div>
+                        <h4 class="font-extrabold text-slate-900 text-base truncate mb-1">${escapeHtml(cat.name)}</h4>
+                    </div>
+
+                    <div class="pt-3 mt-2 border-t border-slate-100 flex items-center justify-between text-xs">
+                        <span class="font-bold ${remainingCount > 0 ? 'text-brand-600' : 'text-slate-400'}">
+                            ${totalCount === 0 ? 'فارغ' : (remainingCount > 0 ? `${remainingCount} غير مكتمل` : 'مكتمل ✓')}
+                        </span>
+                        <span class="text-slate-400 bg-slate-50 px-2 py-0.5 rounded-md font-semibold">
+                            ${boughtCount}/${totalCount}
+                        </span>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        function updateCategoryDropdowns() {
+            const manageFilter = document.getElementById('manage-filter-category');
+            const modalSelect = document.getElementById('item-category-input');
+
+            const optionsHtml = categories.map(c => `<option value="${c.id}">${c.icon || ''} ${escapeHtml(c.name)}</option>`).join('');
+
+            if (manageFilter) {
+                const prev = manageFilter.value;
+                manageFilter.innerHTML = `<option value="all">كل الأقسام (${items.length})</option>` + optionsHtml;
+                if (prev && (prev === 'all' || categories.some(c => c.id === prev))) {
+                    manageFilter.value = prev;
+                }
+            }
+            if (modalSelect) {
+                modalSelect.innerHTML = optionsHtml || `<option value="">عام</option>`;
+            }
+        }
+
+        // ==================== CLEAN CATEGORY SHOPPING VIEW ====================
+        window.openCategoryShoppingView = function(catId) {
+            activeCategoryViewId = catId;
+            switchTab('category-view');
+            renderCategoryShoppingView();
+        };
+
+        function renderCategoryShoppingView() {
+            const cat = categories.find(c => c.id === activeCategoryViewId);
+            if (!cat) {
+                switchTab('home');
+                return;
+            }
+
+            const catItems = items.filter(i => i.categoryId === activeCategoryViewId);
+            const remainingCount = catItems.filter(i => !i.bought).length;
+
+            document.getElementById('cat-view-title').innerHTML = `<span>${cat.icon || '🛒'}</span> <span>${escapeHtml(cat.name)}</span>`;
+            document.getElementById('cat-view-remaining').textContent = catItems.length === 0
+                ? 'لا توجد منتجات في هذا القسم حالياً'
+                : (remainingCount > 0 ? `عدد المنتجات المتبقية: ${remainingCount} من أصل ${catItems.length}` : 'تم إكمال جميع طلبات هذا القسم ✓');
+
+            const container = document.getElementById('cat-shopping-list');
+            if (catItems.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-3xl border border-slate-200 p-10 text-center">
+                        <div class="w-14 h-14 bg-slate-50 text-slate-400 rounded-2xl flex items-center justify-center mx-auto mb-3 text-2xl">
+                            ${cat.icon || '🛒'}
+                        </div>
+                        <p class="font-bold text-slate-700">القسم فارغ حالياً</p>
+                        <p class="text-xs text-slate-400 mt-1">يمكنك إضافة منتجات لهذا القسم من زر (+ إضافة) في الصفحة الرئيسية</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = catItems.map(item => {
+                const qtyDisplay = [item.quantity, item.unit].filter(Boolean).join(' ');
+                return `
+                <div id="shop-row-${item.id}" onclick="toggleItemBought('${item.id}', this)" class="cursor-pointer bg-white border ${item.bought ? 'border-slate-100 bg-slate-50/70' : 'border-slate-200 hover:border-brand-400'} rounded-2xl p-4 shadow-xs transition-all flex items-center gap-3.5 active:scale-99">
+                    <div class="w-7 h-7 rounded-xl border-2 flex items-center justify-center shrink-0 transition-all ${item.bought ? 'bg-brand-600 border-brand-600 text-white' : 'border-slate-300 bg-white'}">
+                        ${item.bought ? '<i class="fa-solid fa-check text-sm"></i>' : ''}
+                    </div>
+
+                    <div class="flex-1 min-w-0">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="font-bold text-base sm:text-lg ${item.bought ? 'line-through text-slate-400' : 'text-slate-900'}">
+                                ${escapeHtml(item.name)}
+                            </span>
+                            ${qtyDisplay ? `<span class="text-xs sm:text-sm font-bold px-2.5 py-0.5 rounded-lg ${item.bought ? 'bg-slate-200/60 text-slate-400 line-through' : 'bg-brand-50 text-brand-700 border border-brand-200'}">— ${escapeHtml(qtyDisplay)}</span>` : ''}
+                        </div>
+                        ${item.notes ? `<p class="text-xs text-slate-400 mt-1">${escapeHtml(item.notes)}</p>` : ''}
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        // ==================== ADD HUB & ADD PRODUCTS WORKFLOW ====================
+        window.openAddHubModal = function() {
+            document.getElementById('add-hub-modal').classList.remove('hidden');
+        };
+
+        window.startAddProductsFlow = function() {
+            targetAddCategoryId = null;
+            resetOCR();
+            document.getElementById('add-step-select-category').classList.remove('hidden');
+            document.getElementById('add-step-input-products').classList.add('hidden');
+            renderSelectTargetCategories();
+            switchTab('add-products');
+        };
+
+        function renderSelectTargetCategories() {
+            const grid = document.getElementById('select-target-category-grid');
+            if (!grid) return;
+
+            if (categories.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full text-center py-8">
+                        <p class="text-sm text-slate-500 mb-3">لا توجد أقسام بعد. أنشئ قسماً أولاً.</p>
+                        <button onclick="openCategoryModal()" class="bg-brand-600 text-white px-4 py-2.5 rounded-xl text-sm font-bold">+ إنشاء قسم جديد</button>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = categories.map(cat => `
+                <button onclick="selectTargetCategoryForAdding('${cat.id}')" class="p-4 rounded-2xl border border-slate-200 hover:border-brand-500 hover:bg-brand-50/50 bg-slate-50/40 flex flex-col items-center justify-center text-center gap-2 transition active:scale-95">
+                    <span class="text-3xl">${cat.icon || '🛒'}</span>
+                    <span class="font-bold text-sm text-slate-800">${escapeHtml(cat.name)}</span>
+                </button>
+            `).join('');
+        }
+
+        window.selectTargetCategoryForAdding = function(catId) {
+            targetAddCategoryId = catId;
+            const cat = categories.find(c => c.id === catId);
+            document.getElementById('chosen-target-cat-title').innerHTML = `<span>${cat ? cat.icon : '🛒'}</span> <span>${cat ? escapeHtml(cat.name) : ''}</span>`;
+            document.getElementById('add-step-select-category').classList.add('hidden');
+            document.getElementById('add-step-input-products').classList.remove('hidden');
+            document.getElementById('manual-item-name').focus();
+        };
+
+        window.backToSelectCategoryStep = function() {
+            targetAddCategoryId = null;
+            resetOCR();
+            document.getElementById('add-step-input-products').classList.add('hidden');
+            document.getElementById('add-step-select-category').classList.remove('hidden');
+        };
+
+        window.saveManualProductToTargetCategory = async function() {
+            if (!currentUser || !userProfile.householdId || !targetAddCategoryId) return;
+
+            const nameInput = document.getElementById('manual-item-name');
+            const qtyInput = document.getElementById('manual-item-qty');
+            const unitInput = document.getElementById('manual-item-unit');
+            const notesInput = document.getElementById('manual-item-notes');
+
+            const name = nameInput.value.trim();
+            const quantity = qtyInput.value.trim() || '1';
+            const unit = unitInput.value;
+            const notes = notesInput.value.trim();
+
+            if (!name) {
+                showToast('يرجى كتابة اسم المنتج', 'error');
+                nameInput.focus();
+                return;
+            }
+
+            try {
+                const itemsCol = collection(db, 'artifacts', appId, 'public', 'data', `house_${userProfile.householdId}_items`);
+                await addDoc(itemsCol, {
+                    name,
+                    quantity,
+                    unit,
+                    categoryId: targetAddCategoryId,
+                    notes,
+                    bought: false,
+                    addedBy: userProfile.name || 'عضو العائلة',
+                    createdAt: Date.now()
+                });
+
+                const cat = categories.find(c => c.id === targetAddCategoryId);
+                await logActivity(`أضاف "${name}" (${quantity} ${unit}) إلى قسم ${cat ? cat.name : ''}`);
+                showToast(`تمت إضافة "${name}" إلى السحابة!`);
+
+                nameInput.value = '';
+                qtyInput.value = '1';
+                unitInput.value = '';
+                notesInput.value = '';
+                nameInput.focus();
+            } catch (err) {
+                console.error("Add item error:", err);
+                showToast('حدث خطأ أثناء حفظ المنتج', 'error');
+            }
+        };
+
+        // ==================== MANAGE CATEGORIES & PRODUCTS ====================
+        window.setManageSubTab = function(sub) {
+            const prodPanel = document.getElementById('manage-products-panel');
+            const catPanel = document.getElementById('manage-categories-panel');
+            const prodBtn = document.getElementById('manage-sub-products-btn');
+            const catBtn = document.getElementById('manage-sub-categories-btn');
+
+            if (sub === 'products') {
+                prodPanel.classList.remove('hidden');
+                catPanel.classList.add('hidden');
+                prodBtn.className = 'flex-1 py-2.5 rounded-xl text-sm font-bold bg-slate-900 text-white transition';
+                catBtn.className = 'flex-1 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition';
+                renderManageProducts();
+            } else {
+                catPanel.classList.remove('hidden');
+                prodPanel.classList.add('hidden');
+                catBtn.className = 'flex-1 py-2.5 rounded-xl text-sm font-bold bg-slate-900 text-white transition';
+                prodBtn.className = 'flex-1 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition';
+                renderManageCategories();
+            }
+        };
+
+        window.renderManageProducts = function() {
+            document.getElementById('manage-products-count').textContent = items.length;
+            document.getElementById('manage-categories-count').textContent = categories.length;
+
+            const container = document.getElementById('manage-products-list');
+            const search = (document.getElementById('manage-search-input')?.value || '').trim().toLowerCase();
+            const catFilter = document.getElementById('manage-filter-category')?.value || 'all';
+
+            const filtered = items.filter(item => {
+                const matchCat = catFilter === 'all' || item.categoryId === catFilter;
+                const matchSearch = !search || item.name.toLowerCase().includes(search);
+                return matchCat && matchSearch;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-400">لا توجد منتجات مطابقة</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(item => {
+                const cat = categories.find(c => c.id === item.categoryId) || { name: 'عام', icon: '🛒' };
+                const qtyDisplay = [item.quantity, item.unit].filter(Boolean).join(' ');
+                return `
+                <div class="bg-white border border-slate-200 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+                    <div class="min-w-0 flex-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="font-bold text-sm text-slate-900 ${item.bought ? 'line-through text-slate-400' : ''}">${escapeHtml(item.name)}</span>
+                            ${qtyDisplay ? `<span class="text-xs bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md font-semibold">${escapeHtml(qtyDisplay)}</span>` : ''}
+                            <span class="text-[11px] bg-brand-50 text-brand-700 px-2 py-0.5 rounded-md">${cat.icon} ${escapeHtml(cat.name)}</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button onclick="openEditItemModal('${item.id}')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-brand-100 text-slate-700 hover:text-brand-700 text-xs font-bold transition">
+                            <i class="fa-solid fa-pen ml-1"></i> تعديل
+                        </button>
+                        <button onclick="deleteItem('${item.id}')" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition">
+                            <i class="fa-solid fa-trash ml-1"></i> حذف
+                        </button>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        };
+
+        window.renderManageCategories = function() {
+            document.getElementById('manage-categories-count').textContent = categories.length;
+            const container = document.getElementById('manage-categories-list');
+
+            if (categories.length === 0) {
+                container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-400">لا توجد أقسام</div>`;
+                return;
+            }
+
+            container.innerHTML = categories.map(cat => {
+                const count = items.filter(i => i.categoryId === cat.id).length;
+                return `
+                <div class="bg-white border border-slate-200 rounded-2xl p-4 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <span class="w-10 h-10 rounded-xl bg-slate-50 flex items-center justify-center text-xl">${cat.icon || '🛒'}</span>
+                        <div>
+                            <h4 class="font-bold text-slate-900 text-sm">${escapeHtml(cat.name)}</h4>
+                            <span class="text-xs text-slate-400">${count} منتجات</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="openCategoryModal('${cat.id}')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-brand-100 text-slate-700 hover:text-brand-700 text-xs font-bold transition">
+                            <i class="fa-solid fa-pen ml-1"></i> تعديل
+                        </button>
+                        <button onclick="confirmDeleteCategory('${cat.id}', '${escapeHtml(cat.name)}')" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition">
+                            <i class="fa-solid fa-trash ml-1"></i> حذف
+                        </button>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        };
+
+        function renderActivities() {
+            const list = document.getElementById('activity-list');
+            if (!list) return;
+            const recent = activities.slice(0, 50);
+
+            if (recent.length === 0) {
+                list.innerHTML = `<p class="text-center text-slate-400 text-sm py-8">لا توجد نشاطات مسجلة بعد.</p>`;
+                return;
+            }
+
+            list.innerHTML = recent.map(act => {
+                const dateObj = new Date(act.timestamp || Date.now());
+                const timeStr = dateObj.toLocaleTimeString('ar-IQ', { hour: '2-digit', minute: '2-digit' });
+                const dateStr = dateObj.toLocaleDateString('ar-IQ', { month: 'short', day: 'numeric' });
+
+                return `
+                <div class="flex items-start gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-100">
+                    <div class="w-8 h-8 rounded-full bg-brand-100 text-brand-700 flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">
+                        ${(act.userName || 'ع').charAt(0)}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm text-slate-800">
+                            <strong class="font-bold text-slate-900">${escapeHtml(act.userName || 'عضو العائلة')}</strong>
+                            ${escapeHtml(act.action)}
+                        </p>
+                        <span class="text-[11px] text-slate-400">${dateStr} • الساعة ${timeStr}</span>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        // ==================== NAVIGATION & VIEWS ====================
+        window.switchTab = function(tabName) {
+            activeTab = tabName;
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            const targetSec = document.getElementById(`tab-${tabName}`);
+            if (targetSec) targetSec.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.tab === tabName) {
+                    btn.className = 'nav-btn px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-white text-brand-700 shadow-sm';
+                } else {
+                    btn.className = 'nav-btn px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all';
+                }
+            });
+
+            document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+                if (btn.dataset.tab === tabName) {
+                    btn.classList.remove('text-slate-500', 'font-medium');
+                    btn.classList.add('text-brand-600', 'font-bold');
+                } else {
+                    btn.classList.add('text-slate-500', 'font-medium');
+                    btn.classList.remove('text-brand-600', 'font-bold');
+                }
+            });
+
+            if (tabName === 'manage') {
+                renderManageProducts();
+                renderManageCategories();
+            }
+        };
+
+        // ==================== CATEGORY CRUD (FIRESTORE) ====================
+        function populateEmojiPicker() {
+            const grid = document.getElementById('emoji-picker-grid');
+            grid.innerHTML = EMOJI_LIST.map(emoji => `
+                <button type="button" onclick="selectCategoryEmoji('${emoji}')" class="emoji-btn h-10 rounded-xl text-xl flex items-center justify-center hover:bg-white hover:shadow-xs transition border border-transparent">
+                    ${emoji}
+                </button>
+            `).join('');
+        }
+
+        window.selectCategoryEmoji = function(emoji) {
+            document.getElementById('category-icon-input').value = emoji;
+            document.querySelectorAll('.emoji-btn').forEach(btn => {
+                if (btn.textContent.trim() === emoji) {
+                    btn.classList.add('bg-brand-100', 'border-brand-500');
+                } else {
+                    btn.classList.remove('bg-brand-100', 'border-brand-500');
+                }
+            });
+        };
+
+        window.openCategoryModal = function(catId = null) {
+            const modal = document.getElementById('category-modal');
+            const title = document.getElementById('category-modal-title');
+            const idInput = document.getElementById('edit-category-id');
+            const nameInput = document.getElementById('category-name-input');
+
+            if (catId) {
+                const cat = categories.find(c => c.id === catId);
+                title.textContent = 'تعديل القسم';
+                idInput.value = cat.id;
+                nameInput.value = cat.name;
+                selectCategoryEmoji(cat.icon || '🛒');
+            } else {
+                title.textContent = 'إنشاء قسم جديد';
+                idInput.value = '';
+                nameInput.value = '';
+                selectCategoryEmoji('🛒');
+            }
+            modal.classList.remove('hidden');
+            nameInput.focus();
+        };
+
+        window.saveCategory = async function() {
+            if (!currentUser || !userProfile.householdId) return;
+            const id = document.getElementById('edit-category-id').value;
+            const name = document.getElementById('category-name-input').value.trim();
+            const icon = document.getElementById('category-icon-input').value || '🛒';
+
+            if (!name) {
+                showToast('يرجى إدخال اسم القسم', 'error');
+                return;
+            }
+
+            try {
+                const houseId = userProfile.householdId;
+                if (id) {
+                    await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', `house_${houseId}_categories`, id), { name, icon });
+                    await logActivity(`عدّل قسم "${name}"`);
+                    showToast('تم تحديث القسم بنجاح');
+                } else {
+                    const catCol = collection(db, 'artifacts', appId, 'public', 'data', `house_${houseId}_categories`);
+                    await addDoc(catCol, { name, icon, createdAt: Date.now() });
+                    await logActivity(`أضاف قسماً جديداً: "${icon} ${name}"`);
+                    showToast('تم إنشاء القسم بنجاح');
+                }
+                closeModal('category-modal');
+            } catch (err) {
+                console.error("Save category error:", err);
+                showToast('حدث خطأ أثناء حفظ القسم', 'error');
+            }
+        };
+
+        window.confirmDeleteCategory = function(catId, catName) {
+            showConfirmModal(
+                'حذف القسم',
+                `هل أنت متأكد من حذف قسم "${catName}" وجميع المنتجات بداخله؟`,
+                async () => {
+                    if (!currentUser || !userProfile.householdId) return;
+                    try {
+                        const houseId = userProfile.householdId;
+                        const batch = writeBatch(db);
+                        batch.delete(doc(db, 'artifacts', appId, 'public', 'data', `house_${houseId}_categories`, catId));
+
+                        const catItems = items.filter(i => i.categoryId === catId);
+                        catItems.forEach(item => {
+                            batch.delete(doc(db, 'artifacts', appId, 'public', 'data', `house_${houseId}_items`, item.id));
+                        });
+
+                        await batch.commit();
+                        await logActivity(`حذف قسم "${catName}"`);
+                        showToast('تم حذف القسم ومنتجاته');
+                    } catch (err) {
+                        console.error("Delete category error:", err);
+                        showToast('حدث خطأ أثناء حذف القسم', 'error');
+                    }
+                }
+            );
+        };
+
+        // ==================== ITEMS EDIT / TOGGLE / DELETE (FIRESTORE) ====================
+        window.openEditItemModal = function(itemId) {
+            const item = items.find(i => i.id === itemId);
+            if (!item) return;
+
+            document.getElementById('item-modal-title').textContent = 'تعديل المنتج';
+            document.getElementById('edit-item-id').value = item.id;
+            document.getElementById('item-name-input').value = item.name;
+            document.getElementById('item-qty-input').value = item.quantity || '1';
+            document.getElementById('item-unit-input').value = item.unit || '';
+            document.getElementById('item-category-input').value = item.categoryId || (categories[0]?.id || '');
+            document.getElementById('item-notes-input').value = item.notes || '';
+            document.getElementById('item-modal').classList.remove('hidden');
+        };
+
+        window.saveEditedItem = async function() {
+            if (!currentUser || !userProfile.householdId) return;
+            const id = document.getElementById('edit-item-id').value;
+            const name = document.getElementById('item-name-input').value.trim();
+            const quantity = document.getElementById('item-qty-input').value.trim() || '1';
+            const unit = document.getElementById('item-unit-input').value;
+            const categoryId = document.getElementById('item-category-input').value;
+            const notes = document.getElementById('item-notes-input').value.trim();
+
+            if (!name) {
+                showToast('يرجى إدخال اسم المنتج', 'error');
+                return;
+            }
+
+            try {
+                await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', `house_${userProfile.householdId}_items`, id), {
+                    name, quantity, unit, categoryId, notes
+                });
+                await logActivity(`عدّل بيانات المنتج "${name}"`);
+                showToast('تم حفظ التعديلات');
+                closeModal('item-modal');
+            } catch (err) {
+                console.error("Edit item error:", err);
+                showToast('حدث خطأ أثناء تعديل المنتج', 'error');
+            }
+        };
+
+        window.toggleItemBought = async function(itemId, rowElement = null) {
+            if (!currentUser || !userProfile.householdId) return;
+            const item = items.find(i => i.id === itemId);
+            if (!item) return;
+
+            const newBoughtState = !item.bought;
+            const houseId = userProfile.householdId;
+
+            if (newBoughtState) {
+                const targetEl = rowElement || document.getElementById(`shop-row-${itemId}`);
+                if (targetEl) {
+                    spawnDustParticles(targetEl);
+                    targetEl.classList.add('dust-vanish');
+                    await new Promise(resolve => setTimeout(resolve, 520));
+                }
+            }
+
+            // Check if completing this item completes all items in its category
+            const targetCatId = item.categoryId;
+            const catItemsAfter = items.filter(i => i.categoryId === targetCatId);
+            const allCompletedInCat = newBoughtState && catItemsAfter.length > 0 && catItemsAfter.every(i => i.id === itemId ? true : i.bought);
+
+            if (allCompletedInCat && targetCatId) {
+                const catObj = categories.find(c => c.id === targetCatId);
+                const catHeaderEl = document.getElementById('cat-view-header-card');
+                const remainingListEl = document.getElementById('cat-shopping-list');
+
+                if (remainingListEl) spawnDustParticles(remainingListEl, 36);
+                if (catHeaderEl) {
+                    spawnDustParticles(catHeaderEl, 24);
+                    catHeaderEl.classList.add('dust-vanish');
+                }
+                await new Promise(resolve => setTimeout(resolve, 480));
+
+                try {
+                    const batch = writeBatch(db);
+                    batch.delete(doc(db, 'artifacts', appId, 'public', 'data', `house_${houseId}_categories`, targetCatId));
+                    catItemsAfter.forEach(ci => {
+                        batch.delete(doc(db, 'artifacts', appId, 'public', 'data', `house_${houseId}_items`, ci.id));
+                    });
+                    await batch.commit();
+
+                    if (catObj) {
+                        await logActivity(`أكمل جميع منتجات قسم "${catObj.name}" فتم حذفه تلقائياً 💨`);
+                        showToast(`تم إكمال كل منتجات "${catObj.name}" وحذفه تلقائياً`);
+                    }
+
+                    if (activeTab === 'category-view' && activeCategoryViewId === targetCatId) {
+                        activeCategoryViewId = null;
+                        switchTab('home');
+                    }
+                } catch (err) {
+                    console.error("Auto-delete category error:", err);
+                }
+                return;
+            }
+
+            try {
+                const itemRef = doc(db, 'artifacts', appId, 'public', 'data', `house_${houseId}_items`, itemId);
+                await updateDoc(itemRef, {
+                    bought: newBoughtState,
+                    boughtBy: newBoughtState ? (userProfile.name || 'عضو العائلة') : null,
+                    boughtAt: newBoughtState ? Date.now() : null
+                });
+
+                if (newBoughtState) {
+                    await logActivity(`أكمل شراء "${item.name}" ✓`);
+                } else {
+                    await logActivity(`أعاد "${item.name}" إلى قائمة الطلبات`);
+                }
+            } catch (err) {
+                console.error("Toggle item error:", err);
+                showToast('تعذر تحديث حالة المنتج', 'error');
+            }
+        };
+
+        function spawnDustParticles(element, particleCount = 18) {
+            const rect = element.getBoundingClientRect();
+            for (let i = 0; i < particleCount; i++) {
+                const dot = document.createElement('span');
+                const size = Math.floor(Math.random() * 7) + 4;
+                const startX = rect.left + Math.random() * rect.width;
+                const startY = rect.top + Math.random() * rect.height;
+                const dx = (Math.random() - 0.5) * 140;
+                const dy = -(Math.random() * 85 + 25);
+
+                dot.style.cssText = `
+                    position: fixed;
+                    left: ${startX}px;
+                    top: ${startY}px;
+                    width: ${size}px;
+                    height: ${size}px;
+                    border-radius: 9999px;
+                    background: ${i % 2 === 0 ? '#cbd5e1' : '#86efac'};
+                    pointer-events: none;
+                    z-index: 60;
+                    opacity: 0.95;
+                    transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.7s ease-out;
+                `;
+
+                document.body.appendChild(dot);
+                requestAnimationFrame(() => {
+                    dot.style.transform = `translate(${dx}px, ${dy}px) scale(0.15)`;
+                    dot.style.opacity = '0';
+                });
+                setTimeout(() => dot.remove(), 750);
+            }
+        }
+
+        window.deleteItem = async function(itemId) {
+            if (!currentUser || !userProfile.householdId) return;
+            const item = items.find(i => i.id === itemId);
+            try {
+                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', `house_${userProfile.householdId}_items`, itemId));
+                if (item) await logActivity(`حذف منتج "${item.name}"`);
+                showToast('تم حذف المنتج');
+            } catch (err) {
+                console.error("Delete item error:", err);
+                showToast('حدث خطأ أثناء حذف المنتج', 'error');
+            }
+        };
+
+        window.confirmBulkAction = function(type) {
+            if (!currentUser || !userProfile.householdId) return;
+            const houseId = userProfile.householdId;
+
+            if (type === 'deleteBought') {
+                const boughtItems = items.filter(i => i.bought);
+                if (boughtItems.length === 0) {
+                    showToast('لا توجد منتجات مشتراة لحذفها', 'error');
+                    return;
+                }
+                showConfirmModal(
+                    'حذف المنتجات المشتراة',
+                    `سيتم حذف ${boughtItems.length} منتجات تم شراؤها نهائياً. هل تريد المتابعة؟`,
+                    async () => {
+                        const batch = writeBatch(db);
+                        boughtItems.forEach(item => {
+                            batch.delete(doc(db, 'artifacts', appId, 'public', 'data', `house_${houseId}_items`, item.id));
+                        });
+                        await batch.commit();
+                        await logActivity(`حذف جميع المنتجات المشتراة (${boughtItems.length} منتج)`);
+                        showToast('تم تنظيف المنتجات المشتراة');
+                    }
+                );
+            } else if (type === 'uncheckAll') {
+                const boughtItems = items.filter(i => i.bought);
+                if (boughtItems.length === 0) {
+                    showToast('جميع المنتجات غير محددة بالفعل', 'error');
+                    return;
+                }
+                showConfirmModal(
+                    'إعادة تعيين علامات الشراء',
+                    'سيتم إرجاع جميع المنتجات المشتراة إلى قائمة الطلبات غير المشتراة.',
+                    async () => {
+                        const batch = writeBatch(db);
+                        boughtItems.forEach(item => {
+                            batch.update(doc(db, 'artifacts', appId, 'public', 'data', `house_${houseId}_items`, item.id), {
+                                bought: false,
+                                boughtBy: null,
+                                boughtAt: null
+                            });
+                        });
+                        await batch.commit();
+                        await logActivity('أعاد تعيين جميع علامات الشراء');
+                        showToast('تمت إعادة تعيين القائمة');
+                    }
+                );
+            }
+        };
+
+        // ==================== VISION AI / OCR HANDWRITING SCANNER ====================
+        window.handleImageSelected = function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                const dataUrl = e.target.result;
+                document.getElementById('ocr-image-preview').src = dataUrl;
+                document.getElementById('ocr-upload-box').classList.add('hidden');
+                document.getElementById('ocr-preview-section').classList.remove('hidden');
+                document.getElementById('ocr-results-section').classList.add('hidden');
+                document.getElementById('ocr-loading').classList.remove('hidden');
+
+                const base64Data = dataUrl.split(',')[1];
+                const mimeType = file.type || 'image/jpeg';
+
+                await analyzeShoppingListImage(base64Data, mimeType);
+            };
+            reader.readAsDataURL(file);
+        };
+
+        async function analyzeShoppingListImage(base64Data, mimeType) {
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+
+            const prompt = `أنت مساعد ذكي متخصص في قراءة أوراق طلبات البيت المكتوبة بخط اليد أو المطبوعة (باللغة العربية أو الإنجليزية).
+حلل الصورة المرفقة بدقة واستخرج قائمة المشتريات الموجودة فيها.
+قواعد مهمة جداً:
+1. استخرج اسم المنتج، الكمية (إن وجدت وإلا اجعلها "1")، ووحدة القياس (مثل: kg، غرام، لتر، مل، حبة، علبة، كيس، باكيت، أو اتركها فارغة إذا لم تذكر).
+2. لا تخترع كلمات غير موجودة. إذا كانت هناك كلمة غير واضحة أو مشكوك في قراءتها، اكتبها كما تبدو واضبط حقل needsReview على true ليراجعها المستخدم يدوياً.
+3. أرجع النتيجة بصيغة JSON حصراً حسب المخطط المطلوب.`;
+
+            const payload = {
+                contents: [{
+                    role: "user",
+                    parts: [
+                        { text: prompt },
+                        { inlineData: { mimeType: mimeType, data: base64Data } }
+                    ]
+                }],
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "ARRAY",
+                        items: {
+                            type: "OBJECT",
+                            properties: {
+                                name: { type: "STRING" },
+                                quantity: { type: "STRING" },
+                                unit: { type: "STRING" },
+                                needsReview: { type: "BOOLEAN" }
+                            },
+                            required: ["name", "quantity", "unit", "needsReview"]
+                        }
+                    }
+                }
+            };
+
+            try {
+                const response = await fetchWithBackoff(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                const jsonText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!jsonText) throw new Error("لم يتم استخراج نص");
+
+                const parsed = JSON.parse(jsonText);
+                ocrExtractedItems = parsed.map(item => ({
+                    name: item.name || '',
+                    quantity: item.quantity || '1',
+                    unit: item.unit || '',
+                    needsReview: !!item.needsReview
+                }));
+
+                document.getElementById('ocr-loading').classList.add('hidden');
+                document.getElementById('ocr-results-section').classList.remove('hidden');
+                renderOcrReviewRows();
+                showToast(`تم استخراج ${ocrExtractedItems.length} منتجات للمراجعة!`);
+            } catch (error) {
+                console.warn("OCR fallback row ready for manual review:", error);
+                document.getElementById('ocr-loading').classList.add('hidden');
+                document.getElementById('ocr-results-section').classList.remove('hidden');
+                ocrExtractedItems = [
+                    { name: '', quantity: '1', unit: '', needsReview: true }
+                ];
+                renderOcrReviewRows();
+                showToast('يمكنك إدخال أو تعديل المنتجات الظاهرة من الورقة مباشرة', 'error');
+            }
+        }
+
+        async function fetchWithBackoff(url, options, retries = 2, delay = 800) {
+            for (let i = 0; i < retries; i++) {
+                const res = await fetch(url, options);
+                if (res.ok) return res;
+                if (i < retries - 1) {
+                    await new Promise(r => setTimeout(r, delay * Math.pow(2, i)));
+                } else {
+                    throw new Error(`HTTP Error: ${res.status}`);
+                }
+            }
+        }
+
+        function renderOcrReviewRows() {
+            const container = document.getElementById('ocr-items-list');
+            document.getElementById('ocr-valid-count').textContent = ocrExtractedItems.length;
+
+            container.innerHTML = ocrExtractedItems.map((row, idx) => `
+                <div class="p-3.5 rounded-2xl border ${row.needsReview ? 'border-amber-400 bg-amber-50/50' : 'border-slate-200 bg-slate-50'} space-y-2.5">
+                    ${row.needsReview ? `<div class="text-[11px] font-bold text-amber-700 flex items-center gap-1"><i class="fa-solid fa-circle-exclamation"></i> راجع أو اكتب اسم المنتج والكمية من الورقة</div>` : ''}
+                    <div class="flex items-center gap-2">
+                        <input type="text" value="${escapeHtml(row.name)}" onchange="updateOcrRow(${idx}, 'name', this.value)" placeholder="اسم المنتج" class="flex-1 bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm font-bold focus:outline-none focus:border-brand-500">
+                        <button onclick="removeOcrRow(${idx})" class="w-9 h-9 rounded-xl bg-white border border-slate-200 text-rose-500 hover:bg-rose-50 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-trash-can text-xs"></i>
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="text" value="${escapeHtml(row.quantity)}" onchange="updateOcrRow(${idx}, 'quantity', this.value)" placeholder="الكمية" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold">
+                        <input type="text" value="${escapeHtml(row.unit)}" onchange="updateOcrRow(${idx}, 'unit', this.value)" placeholder="الوحدة (kg، علبة، لتر..)" class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.updateOcrRow = function(idx, field, value) {
+            if (ocrExtractedItems[idx]) {
+                ocrExtractedItems[idx][field] = value;
+                if (field === 'name' && value.trim()) ocrExtractedItems[idx].needsReview = false;
+            }
+        };
+
+        window.removeOcrRow = function(idx) {
+            ocrExtractedItems.splice(idx, 1);
+            renderOcrReviewRows();
+        };
+
+        window.addEmptyOcrRow = function() {
+            ocrExtractedItems.push({ name: '', quantity: '1', unit: '', needsReview: false });
+            renderOcrReviewRows();
+        };
+
+        window.saveOcrItemsToDatabase = async function() {
+            if (!currentUser || !userProfile.householdId || !targetAddCategoryId) return;
+            const validItems = ocrExtractedItems.filter(i => i.name.trim() !== '');
+            if (validItems.length === 0) {
+                showToast('لا توجد منتجات صالحة للإضافة', 'error');
+                return;
+            }
+
+            try {
+                const itemsCol = collection(db, 'artifacts', appId, 'public', 'data', `house_${userProfile.householdId}_items`);
+                for (let i = 0; i < validItems.length; i++) {
+                    const item = validItems[i];
+                    await addDoc(itemsCol, {
+                        name: item.name.trim(),
+                        quantity: item.quantity.trim() || '1',
+                        unit: item.unit.trim(),
+                        categoryId: targetAddCategoryId,
+                        notes: 'مضاف عبر تصوير الورقة 📷',
+                        bought: false,
+                        addedBy: userProfile.name || 'عضو العائلة',
+                        createdAt: Date.now() + i
+                    });
+                }
+
+                const cat = categories.find(c => c.id === targetAddCategoryId);
+                await logActivity(`أضاف ${validItems.length} منتجات عبر تصوير الورقة إلى قسم ${cat ? cat.name : ''} 📷`);
+                showToast(`تم حفظ ${validItems.length} منتجات في السحابة!`);
+                resetOCR();
+                openCategoryShoppingView(targetAddCategoryId);
+            } catch (err) {
+                console.error("Save OCR items error:", err);
+                showToast('حدث خطأ أثناء حفظ المنتجات', 'error');
+            }
+        };
+
+        window.resetOCR = function() {
+            ocrExtractedItems = [];
+            document.getElementById('camera-input').value = '';
+            document.getElementById('gallery-input').value = '';
+            document.getElementById('ocr-preview-section').classList.add('hidden');
+            document.getElementById('ocr-upload-box').classList.remove('hidden');
+        };
+
+        // ==================== FAMILY & HOUSEHOLD MANAGEMENT (FIRESTORE) ====================
+        window.updateUserName = async function() {
+            if (!currentUser) return;
+            const newName = document.getElementById('settings-user-name').value.trim();
+            if (!newName) {
+                showToast('يرجى إدخال اسم صحيح', 'error');
+                return;
+            }
+            userProfile.name = newName;
+            updateProfileUI();
+
+            try {
+                const userDocRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'main');
+                await setDoc(userDocRef, userProfile, { merge: true });
+                showToast('تم حفظ اسمك في السحابة');
+            } catch (e) {
+                console.error("Profile save error:", e);
+                showToast('تعذر حفظ الاسم', 'error');
+            }
+        };
+
+        window.copyInviteCode = function() {
+            const input = document.getElementById('settings-house-code');
+            input.select();
+            document.execCommand('copy');
+            showToast('تم نسخ رمز الدعوة! أرسله لأفراد عائلتك');
+        };
+
+        window.renameHouseholdPrompt = function() {
+            showPromptModal('تغيير اسم مساحة البيت', householdData.name, async (newName) => {
+                if (!currentUser || !userProfile.householdId || !newName.trim()) return;
+                try {
+                    const houseRef = doc(db, 'artifacts', appId, 'public', 'data', 'households', userProfile.householdId);
+                    await setDoc(houseRef, { name: newName.trim(), code: userProfile.householdId }, { merge: true });
+                    await logActivity(`غيّر اسم مساحة البيت إلى "${newName.trim()}"`);
+                    showToast('تم تحديث اسم البيت');
+                } catch (e) {
+                    console.error("Rename house error:", e);
+                    showToast('تعذر تغيير الاسم', 'error');
+                }
+            });
+        };
+
+        window.joinHouseholdByCode = async function() {
+            if (!currentUser) return;
+            const code = document.getElementById('join-house-input').value.trim().toUpperCase();
+            if (!code) {
+                showToast('يرجى إدخال رمز الدعوة', 'error');
+                return;
+            }
+
+            try {
+                const houseRef = doc(db, 'artifacts', appId, 'public', 'data', 'households', code);
+                const houseSnap = await getDoc(houseRef);
+                if (!houseSnap.exists()) {
+                    showToast('رمز الدعوة غير موجود. تأكد من الرمز وحاول مجدداً.', 'error');
+                    return;
+                }
+
+                userProfile.householdId = code;
+                const userDocRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'main');
+                await setDoc(userDocRef, userProfile, { merge: true });
+
+                document.getElementById('join-house-input').value = '';
+                subscribeToHouseholdData(code);
+                await logActivityForHouse(code, `انضم إلى مساحة البيت`);
+                showToast(`تم الانضمام إلى "${houseSnap.data().name || code}" بنجاح!`);
+                switchTab('home');
+            } catch (e) {
+                console.error("Join house error:", e);
+                showToast('حدث خطأ أثناء الانضمام للمساحة', 'error');
+            }
+        };
+
+        window.createNewHousehold = function() {
+            showPromptModal('اسم مساحة البيت الجديدة', 'بيت العائلة الجديد', async (houseName) => {
+                if (!currentUser || !houseName.trim()) return;
+                try {
+                    const newCode = generateInviteCode();
+                    await setupNewHousehold(newCode, houseName.trim());
+
+                    userProfile.householdId = newCode;
+                    const userDocRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'main');
+                    await setDoc(userDocRef, userProfile, { merge: true });
+
+                    subscribeToHouseholdData(newCode);
+                    showToast('تم إنشاء مساحة بيت جديدة في السحابة!');
+                    switchTab('home');
+                } catch (e) {
+                    console.error("Create house error:", e);
+                    showToast('تعذر إنشاء مساحة جديدة', 'error');
+                }
+            });
+        };
+
+        // ==================== MODALS & HELPERS ====================
+        window.closeModal = function(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+        };
+
+        function showConfirmModal(title, message, onConfirm) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            const yesBtn = document.getElementById('confirm-yes-btn');
+            yesBtn.onclick = async () => {
+                closeModal('confirm-modal');
+                await onConfirm();
+            };
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        }
+
+        function showPromptModal(title, defaultValue, onSave) {
+            document.getElementById('prompt-title').textContent = title;
+            const input = document.getElementById('prompt-input');
+            input.value = defaultValue || '';
+            const saveBtn = document.getElementById('prompt-save-btn');
+            saveBtn.onclick = async () => {
+                closeModal('prompt-modal');
+                await onSave(input.value);
+            };
+            document.getElementById('prompt-modal').classList.remove('hidden');
+            input.focus();
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgClass = type === 'error' ? 'bg-rose-600 text-white' : 'bg-slate-900 text-white';
+            const icon = type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check text-brand-400';
+
+            toast.className = `${bgClass} px-4 py-3 rounded-2xl shadow-xl text-sm font-bold flex items-center gap-2.5 transition-all transform translate-y-0 opacity-100`;
+            toast.innerHTML = `<i class="fa-solid ${icon}"></i><span>${escapeHtml(message)}</span>`;
+
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            return String(text)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        // Start App
+        initFirebaseApp();
+    </script>
+</body>
+</html>
