@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة الحضور والغياب الجامعي</title>
+    <!-- استيراد خط تجوال (Tajawal) من Google Fonts لدعم اللغة العربية بشكل أنيق -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <!-- استيراد Tailwind CSS للتصميم المتجاوب والعصري -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- استيراد أيقونات Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Tajawal', 'sans-serif'],
+                    },
+                    colors: {
+                        university: {
+                            50: '#f0f4ff',
+                            100: '#e0e7ff',
+                            500: '#4f46e5',
+                            600: '#4338ca',
+                            700: '#3730a3',
+                            800: '#312e81',
+                            900: '#1e1b4b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: #f8fafc;
+        }
+        /* تحسين شكل شريط التمرير */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- شريط التنقل العلوي -->
+    <header class="bg-university-900 text-white shadow-lg sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="bg-university-600 p-2 rounded-xl shadow-inner">
+                    <i data-lucide="graduation-cap" class="w-7 h-7 text-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold tracking-wide">نظام الحضور الجامعي</h1>
+                    <p class="text-xs text-indigo-200 hidden sm:block">بوابة الأساتذة وإدارة المحاضرات السحابية</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-3">
+                <!-- مؤشر حالة الاتصال بالخادم -->
+                <div id="connection-status" class="flex items-center gap-2 bg-university-800 px-3 py-1.5 rounded-full text-xs border border-indigo-700">
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse" id="status-dot"></span>
+                    <span id="status-text">جاري الاتصال...</span>
+                </div>
+                <!-- زر إضافة طالب جديد -->
+                <button onclick="openAddStudentModal()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 sm:px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition shadow-md">
+                    <i data-lucide="user-plus" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">إضافة طالب</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+        
+        <!-- بطاقة إعدادات المحاضرة (المادة، المرحلة، التاريخ) -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4 mb-4">
+                <div class="flex items-center gap-2 text-university-800">
+                    <i data-lucide="book-open" class="w-5 h-5 text-university-600"></i>
+                    <h2 class="text-lg font-bold">بيانات المحاضرة الحالية</h2>
+                </div>
+                <div class="text-xs text-slate-500 bg-slate-100 px-3 py-1.5 rounded-lg flex items-center gap-1.5 w-fit">
+                    <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
+                    <span>معرف الجلسة: <span id="user-id-display" class="font-mono text-slate-700">...</span></span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- اختيار القسم / المرحلة -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1.5">المرحلة الدراسية</label>
+                    <select id="stage-select" onchange="loadAttendanceForCurrentSession()" class="w-full bg-slate-50 border border-slate-300 text-slate-800 text-sm rounded-xl focus:ring-2 focus:ring-university-500 focus:border-university-500 block p-2.5 outline-none">
+                        <option value="stage-1">المرحلة الأولى</option>
+                        <option value="stage-2">المرحلة الثانية</option>
+                        <option value="stage-3" selected>المرحلة الثالثة</option>
+                        <option value="stage-4">المرحلة الرابعة</option>
+                    </select>
+                </div>
+
+                <!-- اختيار المادة الدراسية -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1.5">المادة الدراسية</label>
+                    <select id="subject-select" onchange="loadAttendanceForCurrentSession()" class="w-full bg-slate-50 border border-slate-300 text-slate-800 text-sm rounded-xl focus:ring-2 focus:ring-university-500 focus:border-university-500 block p-2.5 outline-none">
+                        <option value="sub-db">قواعد البيانات المتقدمة</option>
+                        <option value="sub-net">شبكات الحاسوب</option>
+                        <option value="sub-ai">الذكاء الاصطناعي</option>
+                        <option value="sub-se">هندسة البرمجيات</option>
+                        <option value="sub-sec">أمن المعلومات</option>
+                    </select>
+                </div>
+
+                <!-- اختيار تاريخ المحاضرة -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1.5">تاريخ المحاضرة</label>
+                    <input type="date" id="lecture-date" onchange="loadAttendanceForCurrentSession()" class="w-full bg-slate-50 border border-slate-300 text-slate-800 text-sm rounded-xl focus:ring-2 focus:ring-university-500 focus:border-university-500 block p-2.5 outline-none">
+                </div>
+
+                <!-- أزرار الإجراءات السريعة -->
+                <div class="flex items-end gap-2">
+                    <button onclick="markAllAs('present')" class="flex-1 bg-indigo-50 hover:bg-indigo-100 text-university-700 border border-indigo-200 font-bold py-2.5 px-3 rounded-xl text-xs transition flex items-center justify-center gap-1.5">
+                        <i data-lucide="check-check" class="w-4 h-4"></i>
+                        تحضير الكل
+                    </button>
+                    <button onclick="exportToCSV()" class="bg-slate-800 hover:bg-slate-700 text-white font-bold py-2.5 px-3 rounded-xl text-xs transition flex items-center justify-center gap-1.5" title="تصدير التقرير كملف إكسل">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        تصدير
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- بطاقات الإحصائيات الفورية -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-bold text-slate-500">إجمالي الطلاب</p>
+                    <p id="stat-total" class="text-2xl font-extrabold text-slate-800 mt-1">0</p>
+                </div>
+                <div class="bg-slate-100 p-3 rounded-xl text-slate-600">
+                    <i data-lucide="users" class="w-6 h-6"></i>
+                </div>
+            </div>
+
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-emerald-200 flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-bold text-emerald-600">الحضور</p>
+                    <p id="stat-present" class="text-2xl font-extrabold text-emerald-700 mt-1">0</p>
+                </div>
+                <div class="bg-emerald-50 p-3 rounded-xl text-emerald-600">
+                    <i data-lucide="user-check" class="w-6 h-6"></i>
+                </div>
+            </div>
+
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-rose-200 flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-bold text-rose-600">الغياب</p>
+                    <p id="stat-absent" class="text-2xl font-extrabold text-rose-700 mt-1">0</p>
+                </div>
+                <div class="bg-rose-50 p-3 rounded-xl text-rose-600">
+                    <i data-lucide="user-x" class="w-6 h-6"></i>
+                </div>
+            </div>
+
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-amber-200 flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-bold text-amber-600">إجازة / تأخير</p>
+                    <p id="stat-excused" class="text-2xl font-extrabold text-amber-700 mt-1">0</p>
+                </div>
+                <div class="bg-amber-50 p-3 rounded-xl text-amber-600">
+                    <i data-lucide="clock" class="w-6 h-6"></i>
+                </div>
+            </div>
+        </section>
+
+        <!-- قائمة الطلاب وتسجيل الحضور -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <!-- شريط البحث والفلترة -->
+            <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-50/50">
+                <div class="relative flex-1 max-w-md">
+                    <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400"></i>
+                    </div>
+                    <input type="text" id="search-input" onkeyup="renderStudentsTable()" placeholder="ابحث باسم الطالب أو الرقم الجامعي..." class="bg-white border border-slate-300 text-slate-800 text-sm rounded-xl focus:ring-2 focus:ring-university-500 focus:border-university-500 block w-full pr-10 p-2.5 outline-none">
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold text-slate-500">تصفية:</span>
+                    <select id="filter-status" onchange="renderStudentsTable()" class="bg-white border border-slate-300 text-slate-700 text-xs rounded-xl p-2 outline-none">
+                        <option value="all">جميع الحالات</option>
+                        <option value="present">الحاضرون فقط</option>
+                        <option value="absent">الغائبون فقط</option>
+                        <option value="excused">المجازون فقط</option>
+                        <option value="unmarked">لم يسجل بعد</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- جدول الطلاب -->
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-right">
+                    <thead class="text-xs text-slate-600 uppercase bg-slate-100 border-b border-slate-200">
+                        <tr>
+                            <th scope="col" class="px-4 py-3.5 font-bold w-12 text-center">#</th>
+                            <th scope="col" class="px-4 py-3.5 font-bold">الرقم الجامعي</th>
+                            <th scope="col" class="px-4 py-3.5 font-bold">اسم الطالب الرباعي</th>
+                            <th scope="col" class="px-4 py-3.5 font-bold text-center">إجمالي الغيابات</th>
+                            <th scope="col" class="px-4 py-3.5 font-bold text-center">حالة الحضور اليوم</th>
+                            <th scope="col" class="px-4 py-3.5 font-bold text-center w-16">إدارة</th>
+                        </tr>
+                    </thead>
+                    <tbody id="students-table-body" class="divide-y divide-slate-200">
+                        <!-- سيتم تعبئة الصفوف ديناميكياً عبر الجافاسكربت -->
+                        <tr>
+                            <td colspan="6" class="px-4 py-12 text-center text-slate-400">
+                                <div class="flex flex-col items-center justify-center gap-2">
+                                    <i data-lucide="loader-2" class="w-8 h-8 animate-spin text-university-500"></i>
+                                    <p>جاري تحميل بيانات الطلاب من السحابة...</p>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- تذييل الجدول وزر الحفظ -->
+            <div class="p-4 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <p class="text-xs text-slate-500 flex items-center gap-1.5">
+                    <i data-lucide="info" class="w-4 h-4 text-university-600"></i>
+                    يتم حفظ التغييرات تلقائياً في السحابة فور الضغط على حالة الطالب.
+                </p>
+                <button onclick="saveAllAttendanceManually()" id="save-btn" class="w-full sm:w-auto bg-university-600 hover:bg-university-700 text-white font-bold py-2.5 px-6 rounded-xl text-sm shadow-md transition flex items-center justify-center gap-2">
+                    <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+                    تأكيد وحفظ السجل
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- نافذة منبثقة (Modal) لإضافة طالب جديد -->
+    <div id="add-student-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 transform transition-all">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                    <i data-lucide="user-plus" class="w-5 h-5 text-university-600"></i>
+                    إضافة طالب جديد للمرحلة
+                </h3>
+                <button onclick="closeAddStudentModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            
+            <form id="add-student-form" onsubmit="handleAddStudent(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">اسم الطالب الكامل <span class="text-rose-500">*</span></label>
+                    <input type="text" id="new-student-name" required placeholder="مثال: علي حسين محمد كاظم" class="w-full bg-slate-50 border border-slate-300 text-slate-800 text-sm rounded-xl p-2.5 focus:ring-2 focus:ring-university-500 outline-none">
+                </div>
+                
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">الرقم الجامعي <span class="text-rose-500">*</span></label>
+                    <input type="text" id="new-student-id" required placeholder="مثال: 20241055" class="w-full bg-slate-50 border border-slate-300 text-slate-800 text-sm rounded-xl p-2.5 focus:ring-2 focus:ring-university-500 outline-none font-mono">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">المرحلة الدراسية</label>
+                    <select id="new-student-stage" class="w-full bg-slate-50 border border-slate-300 text-slate-800 text-sm rounded-xl p-2.5 focus:ring-2 focus:ring-university-500 outline-none">
+                        <option value="stage-1">المرحلة الأولى</option>
+                        <option value="stage-2">المرحلة الثانية</option>
+                        <option value="stage-3" selected>المرحلة الثالثة</option>
+                        <option value="stage-4">المرحلة الرابعة</option>
+                    </select>
+                </div>
+
+                <div class="flex items-center justify-end gap-2 pt-4 border-t border-slate-100">
+                    <button type="button" onclick="closeAddStudentModal()" class="px-4 py-2 text-sm font-bold text-slate-600 hover:bg-slate-100 rounded-xl transition">إلغاء</button>
+                    <button type="submit" class="px-5 py-2 text-sm font-bold text-white bg-university-600 hover:bg-university-700 rounded-xl shadow transition flex items-center gap-1.5">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        إضافة الطالب
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- نافذة منبثقة لتأكيد الحذف (بديل عن confirm) -->
+    <div id="delete-confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-100 text-center">
+            <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-4">
+                <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-800 mb-2">حذف بيانات الطالب؟</h3>
+            <p class="text-xs text-slate-500 mb-6" id="delete-student-msg">هل أنت متأكد من حذف هذا الطالب من السجل؟ لا يمكن التراجع عن هذه العملية.</p>
+            <div class="flex items-center justify-center gap-3">
+                <button onclick="closeDeleteModal()" class="flex-1 py-2.5 text-sm font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition">تراجع</button>
+                <button id="confirm-delete-btn" class="flex-1 py-2.5 text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-xl shadow transition">نعم، احذف</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- إشعارات منبثقة (Toast Notifications) -->
+    <div id="toast-container" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2"></div>
+
+    <!-- منطق التطبيق والربط السحابي (Firebase) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, collection, onSnapshot, addDoc, deleteDoc, updateDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // تهيئة الأيقونات وتعيين تاريخ اليوم كافتراضي
+        lucide.createIcons();
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('lecture-date').value = today;
+
+        // متغيرات النظام العامة
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'university-attendance-app';
+        
+        // حالة البيانات في الذاكرة
+        let allStudents = []; // قائمة جميع الطلاب
+        let currentAttendanceMap = {}; // خريطة الحضور للمحاضرة المحددة: { studentDocId: 'present' | 'absent' | 'excused' }
+        let allAttendanceRecords = []; // جميع سجلات الحضور لحساب إجمالي الغيابات لكل طالب
+        let unsubscribeStudents = null;
+        let unsubscribeAttendance = null;
+
+        // بيانات أولية افتراضية (تُضاف تلقائياً إذا كانت قاعدة البيانات فارغة لأول مرة)
+        const initialSampleStudents = [
+            { universityId: "20241001", name: "أحمد محمد جاسم المنصوري", stage: "stage-3" },
+            { universityId: "20241002", name: "زهراء علي حسين الكعبي", stage: "stage-3" },
+            { universityId: "20241003", name: "مصطفى كريم عبد الله البصري", stage: "stage-3" },
+            { universityId: "20241004", name: "نور الهدى صادق جعفر", stage: "stage-3" },
+            { universityId: "20241005", name: "حسين علاء مهدي التميمي", stage: "stage-3" },
+            { universityId: "20241006", name: "فاطمة الزهراء حسن هادي", stage: "stage-3" },
+            { universityId: "20242001", name: "سجاد قاسم ناصر الساعدي", stage: "stage-2" },
+            { universityId: "20242002", name: "مريم طارق محمود العلي", stage: "stage-2" },
+            { universityId: "20241101", name: "يوسف إبراهيم خليل", stage: "stage-1" },
+            { universityId: "20244001", name: "عبد الرحمن وليد خالد", stage: "stage-4" }
+        ];
+
+        // دالة إظهار الإشعارات
+        window.showToast = function(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const colors = {
+                success: 'bg-emerald-800 text-white border-emerald-600',
+                error: 'bg-rose-800 text-white border-rose-600',
+                info: 'bg-slate-800 text-white border-slate-600'
+            };
+            const icons = {
+                success: 'check-circle',
+                error: 'alert-circle',
+                info: 'info'
+            };
+
+            toast.className = `${colors[type]} border px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm font-medium transform transition-all duration-300 translate-y-2 opacity-0`;
+            toast.innerHTML = `
+                <i data-lucide="${icons[type]}" class="w-4 h-4 shrink-0"></i>
+                <span>${message}</span>
+            `;
+            
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            // تحريك الظهور
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            // إخفاء بعد 3.5 ثوانٍ
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        };
+
+        // تهيئة Firebase والمصادقة
+        async function initFirebase() {
+            try {
+                if (typeof __firebase_config === 'undefined') {
+                    throw new Error("إعدادات Firebase غير متوفرة في البيئة.");
+                }
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                // المصادقة أولاً (RULE 3)
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        currentUser = user;
+                        updateConnectionUI(true, user.uid);
+                        setupRealtimeListeners();
+                    } else {
+                        updateConnectionUI(false);
+                    }
+                });
+
+            } catch (error) {
+                console.error("Firebase Init Error:", error);
+                updateConnectionUI(false);
+                showToast("حدث خطأ في الاتصال بالخادم السحابي", "error");
+            }
+        }
+
+        // تحديث مؤشر حالة الاتصال في الشريط العلوي
+        function updateConnectionUI(isConnected, uid = '') {
+            const dot = document.getElementById('status-dot');
+            const text = document.getElementById('status-text');
+            const uidDisplay = document.getElementById('user-id-display');
+
+            if (isConnected) {
+                dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-400";
+                text.textContent = "متصل بالسحابة";
+                uidDisplay.textContent = uid;
+            } else {
+                dot.className = "w-2.5 h-2.5 rounded-full bg-rose-500";
+                text.textContent = "غير متصل";
+                uidDisplay.textContent = "غير مصرح";
+            }
+        }
+
+        // إعداد المستمعين الفوريين (onSnapshot) لقواعد البيانات (RULE 1 & RULE 2)
+        function setupRealtimeListeners() {
+            if (!currentUser || !db) return;
+
+            // المسار العام المشترك للبيانات الجامعية
+            const studentsColRef = collection(db, 'artifacts', appId, 'public', 'data', 'students');
+            const attendanceColRef = collection(db, 'artifacts', appId, 'public', 'data', 'attendance_records');
+
+            // 1. الاستماع لقائمة الطلاب
+            unsubscribeStudents = onSnapshot(studentsColRef, async (snapshot) => {
+                // إذا كانت القائمة فارغة تماماً، نضيف طلاباً تجريبيين لتسهيل التجربة
+                if (snapshot.empty && !localStorage.getItem('seeded_' + appId)) {
+                    try {
+                        for (const st of initialSampleStudents) {
+                            await addDoc(studentsColRef, {
+                                ...st,
+                                createdAt: new Date().toISOString()
+                            });
+                        }
+                        showToast("تمت إضافة قائمة طلاب تجريبية للبدء", "info");
+                    } catch (e) {
+                        console.error("Error seeding students:", e);
+                    }
+                    return;
+                }
+
+                allStudents = [];
+                snapshot.forEach((docSnap) => {
+                    allStudents.push({ id: docSnap.id, ...docSnap.data() });
+                });
+
+                // ترتيب الطلاب أبجدياً في الذاكرة (RULE 2)
+                allStudents.sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+                renderStudentsTable();
+            }, (error) => {
+                console.error("Students Snapshot Error:", error);
+                showToast("تعذر جلب قائمة الطلاب", "error");
+            });
+
+            // 2. الاستماع لجميع سجلات الحضور
+            unsubscribeAttendance = onSnapshot(attendanceColRef, (snapshot) => {
+                allAttendanceRecords = [];
+                snapshot.forEach((docSnap) => {
+                    allAttendanceRecords.push({ id: docSnap.id, ...docSnap.data() });
+                });
+                loadAttendanceForCurrentSession();
+            }, (error) => {
+                console.error("Attendance Snapshot Error:", error);
+                showToast("تعذر مزامنة سجلات الحضور", "error");
+            });
+        }
+
+        // تحميل حالة الحضور للمحاضرة المختارة حالياً (المرحلة + المادة + التاريخ)
+        window.loadAttendanceForCurrentSession = function() {
+            const stage = document.getElementById('stage-select').value;
+            const subject = document.getElementById('subject-select').value;
+            const date = document.getElementById('lecture-date').value;
+            const sessionId = `${stage}_${subject}_${date}`;
+
+            // تحديث المرحلة الافتراضية في نافذة إضافة طالب لتطابق المختارة
+            document.getElementById('new-student-stage').value = stage;
+
+            // البحث عن سجل هذه الجلسة في البيانات المحملة
+            const sessionRecord = allAttendanceRecords.find(rec => rec.id === sessionId);
+            if (sessionRecord && sessionRecord.records) {
+                currentAttendanceMap = { ...sessionRecord.records };
+            } else {
+                currentAttendanceMap = {};
+            }
+
+            renderStudentsTable();
+        };
+
+        // حساب إجمالي عدد الغيابات لكل طالب في المادة المختارة
+        function getStudentTotalAbsences(studentDocId, subject) {
+            let count = 0;
+            allAttendanceRecords.forEach(session => {
+                if (session.subject === subject && session.records && session.records[studentDocId] === 'absent') {
+                    count++;
+                }
+            });
+            return count;
+        }
+
+        // رسم جدول الطلاب وتحديث الإحصائيات
+        window.renderStudentsTable = function() {
+            const tbody = document.getElementById('students-table-body');
+            const selectedStage = document.getElementById('stage-select').value;
+            const selectedSubject = document.getElementById('subject-select').value;
+            const searchQuery = document.getElementById('search-input').value.trim().toLowerCase();
+            const statusFilter = document.getElementById('filter-status').value;
+
+            // تصفية الطلاب حسب المرحلة المختارة
+            const stageStudents = allStudents.filter(s => s.stage === selectedStage);
+
+            // حساب الإحصائيات للمرحلة الحالية
+            let presentCount = 0;
+            let absentCount = 0;
+            let excusedCount = 0;
+
+            stageStudents.forEach(s => {
+                const st = currentAttendanceMap[s.id];
+                if (st === 'present') presentCount++;
+                else if (st === 'absent') absentCount++;
+                else if (st === 'excused') excusedCount++;
+            });
+
+            document.getElementById('stat-total').textContent = stageStudents.length;
+            document.getElementById('stat-present').textContent = presentCount;
+            document.getElementById('stat-absent').textContent = absentCount;
+            document.getElementById('stat-excused').textContent = excusedCount;
+
+            // تطبيق البحث والفلترة للعرض في الجدول
+            const filteredStudents = stageStudents.filter(student => {
+                const matchesSearch = student.name.toLowerCase().includes(searchQuery) || 
+                                      student.universityId.toLowerCase().includes(searchQuery);
+                const currentStatus = currentAttendanceMap[student.id] || 'unmarked';
+                const matchesFilter = statusFilter === 'all' || currentStatus === statusFilter;
+                return matchesSearch && matchesFilter;
+            });
+
+            if (filteredStudents.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="px-4 py-12 text-center text-slate-400">
+                            <div class="flex flex-col items-center justify-center gap-2">
+                                <i data-lucide="folder-open" class="w-10 h-10 text-slate-300"></i>
+                                <p class="font-medium text-slate-600">لا يوجد طلاب مطابقون للبحث أو التصفية في هذه المرحلة</p>
+                                <button onclick="openAddStudentModal()" class="mt-2 text-xs text-university-600 font-bold hover:underline">+ إضافة طالب جديد لهذه المرحلة</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            tbody.innerHTML = filteredStudents.map((student, index) => {
+                const status = currentAttendanceMap[student.id] || 'unmarked';
+                const totalAbsences = getStudentTotalAbsences(student.id, selectedSubject);
+                
+                // تنبيه إذا تجاوز الطالب 3 غيابات
+                const absenceBadge = totalAbsences >= 3 
+                    ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700 border border-rose-200" title="إنذار غياب">${totalAbsences} غيابات <i data-lucide="alert-circle" class="w-3 h-3"></i></span>`
+                    : `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600">${totalAbsences}</span>`;
+
+                return `
+                    <tr class="hover:bg-slate-50/80 transition ${status === 'absent' ? 'bg-rose-50/30' : status === 'present' ? 'bg-emerald-50/20' : ''}">
+                        <td class="px-4 py-3 text-center font-bold text-slate-400">${index + 1}</td>
+                        <td class="px-4 py-3 font-mono text-xs font-bold text-slate-600">${student.universityId}</td>
+                        <td class="px-4 py-3 font-bold text-slate-800">${student.name}</td>
+                        <td class="px-4 py-3 text-center">${absenceBadge}</td>
+                        <td class="px-4 py-3">
+                            <div class="flex items-center justify-center gap-1.5 sm:gap-2">
+                                <!-- زر حاضر -->
+                                <button onclick="setStudentStatus('${student.id}', 'present')" 
+                                    class="px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 transition border ${status === 'present' ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200'}">
+                                    <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                                    <span>حاضر</span>
+                                </button>
+                                
+                                <!-- زر غائب -->
+                                <button onclick="setStudentStatus('${student.id}', 'absent')" 
+                                    class="px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 transition border ${status === 'absent' ? 'bg-rose-600 text-white border-rose-600 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200'}">
+                                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                                    <span>غائب</span>
+                                </button>
+
+                                <!-- زر مجاز -->
+                                <button onclick="setStudentStatus('${student.id}', 'excused')" 
+                                    class="px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 transition border ${status === 'excused' ? 'bg-amber-500 text-white border-amber-500 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:bg-amber-50 hover:text-amber-700 hover:border-amber-200'}">
+                                    <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                                    <span>إجازة</span>
+                                </button>
+                            </div>
+                        </td>
+                        <td class="px-4 py-3 text-center">
+                            <button onclick="confirmDeleteStudent('${student.id}', '${student.name}')" class="text-slate-400 hover:text-rose-600 p-1.5 rounded-lg hover:bg-rose-50 transition" title="حذف الطالب">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        };
+
+        // تحديث حالة طالب واحد وحفظها في Firestore
+        window.setStudentStatus = async function(studentDocId, status) {
+            if (!currentUser || !db) {
+                showToast("يرجى الانتظار لحين الاتصال بالخادم", "error");
+                return;
+            }
+
+            // تحديث فوري في الواجهة لتجربة مستخدم سريعة
+            currentAttendanceMap[studentDocId] = status;
+            renderStudentsTable();
+
+            await syncSessionToFirestore();
+        };
+
+        // تحضير جميع طلاب المرحلة دفعة واحدة
+        window.markAllAs = async function(status) {
+            if (!currentUser || !db) return;
+            const selectedStage = document.getElementById('stage-select').value;
+            const stageStudents = allStudents.filter(s => s.stage === selectedStage);
+            
+            if (stageStudents.length === 0) {
+                showToast("لا يوجد طلاب في هذه المرحلة", "info");
+                return;
+            }
+
+            stageStudents.forEach(s => {
+                currentAttendanceMap[s.id] = status;
+            });
+            
+            renderStudentsTable();
+            await syncSessionToFirestore();
+            showToast("تم تحديث حالة جميع الطلاب بنجاح", "success");
+        };
+
+        // دالة المزامنة مع Firestore
+        async function syncSessionToFirestore() {
+            const stage = document.getElementById('stage-select').value;
+            const subject = document.getElementById('subject-select').value;
+            const date = document.getElementById('lecture-date').value;
+            const sessionId = `${stage}_${subject}_${date}`;
+
+            try {
+                const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'attendance_records', sessionId);
+                await setDoc(docRef, {
+                    stage: stage,
+                    subject: subject,
+                    date: date,
+                    records: currentAttendanceMap,
+                    updatedBy: currentUser.uid,
+                    updatedAt: new Date().toISOString()
+                }, { merge: true });
+            } catch (error) {
+                console.error("Save Error:", error);
+                showToast("فشل حفظ البيانات في السحابة", "error");
+            }
+        }
+
+        // زر الحفظ اليدوي للتأكيد
+        window.saveAllAttendanceManually = async function() {
+            const btn = document.getElementById('save-btn');
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> جاري الحفظ...`;
+            btn.disabled = true;
+            lucide.createIcons();
+
+            await syncSessionToFirestore();
+            
+            setTimeout(() => {
+                btn.innerHTML = originalHTML;
+                btn.disabled = false;
+                lucide.createIcons();
+                showToast("تم تأكيد وحفظ سجل المحاضرة في الخادم السحابي", "success");
+            }, 400);
+        };
+
+        // إدارة نافذة إضافة طالب جديد
+        window.openAddStudentModal = function() {
+            const modal = document.getElementById('add-student-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.getElementById('new-student-name').focus();
+        };
+
+        window.closeAddStudentModal = function() {
+            const modal = document.getElementById('add-student-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.getElementById('add-student-form').reset();
+        };
+
+        window.handleAddStudent = async function(e) {
+            e.preventDefault();
+            if (!currentUser || !db) return;
+
+            const name = document.getElementById('new-student-name').value.trim();
+            const universityId = document.getElementById('new-student-id').value.trim();
+            const stage = document.getElementById('new-student-stage').value;
+
+            if (!name || !universityId) return;
+
+            // التحقق من عدم تكرار الرقم الجامعي في نفس المرحلة
+            const exists = allStudents.some(s => s.universityId === universityId && s.stage === stage);
+            if (exists) {
+                showToast("هذا الرقم الجامعي مسجل مسبقاً في هذه المرحلة!", "error");
+                return;
+            }
+
+            try {
+                const studentsColRef = collection(db, 'artifacts', appId, 'public', 'data', 'students');
+                await addDoc(studentsColRef, {
+                    name,
+                    universityId,
+                    stage,
+                    addedBy: currentUser.uid,
+                    createdAt: new Date().toISOString()
+                });
+
+                closeAddStudentModal();
+                // تحويل العرض تلقائياً للمرحلة التي أضيف إليها الطالب
+                document.getElementById('stage-select').value = stage;
+                loadAttendanceForCurrentSession();
+                showToast(`تمت إضافة الطالب (${name}) بنجاح`, "success");
+            } catch (error) {
+                console.error("Add Student Error:", error);
+                showToast("حدث خطأ أثناء إضافة الطالب", "error");
+            }
+        };
+
+        // إدارة حذف طالب
+        let studentIdToDelete = null;
+        window.confirmDeleteStudent = function(docId, name) {
+            studentIdToDelete = docId;
+            document.getElementById('delete-student-msg').textContent = `هل أنت متأكد من حذف الطالب "${name}" نهائياً من قاعدة البيانات؟`;
+            const modal = document.getElementById('delete-confirm-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeDeleteModal = function() {
+            studentIdToDelete = null;
+            const modal = document.getElementById('delete-confirm-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        document.getElementById('confirm-delete-btn').addEventListener('click', async () => {
+            if (!studentIdToDelete || !currentUser || !db) return;
+            try {
+                const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'students', studentIdToDelete);
+                await deleteDoc(docRef);
+                showToast("تم حذف الطالب من السجل", "info");
+            } catch (error) {
+                console.error("Delete Error:", error);
+                showToast("تعذر حذف الطالب", "error");
+            } finally {
+                closeDeleteModal();
+            }
+        });
+
+        // تصدير سجل المحاضرة الحالية كملف CSV (يدعم العربية في Excel)
+        window.exportToCSV = function() {
+            const stageSelect = document.getElementById('stage-select');
+            const subjectSelect = document.getElementById('subject-select');
+            const date = document.getElementById('lecture-date').value;
+            
+            const stageVal = stageSelect.value;
+            const stageText = stageSelect.options[stageSelect.selectedIndex].text;
+            const subjectText = subjectSelect.options[subjectSelect.selectedIndex].text;
+
+            const stageStudents = allStudents.filter(s => s.stage === stageVal);
+            if (stageStudents.length === 0) {
+                showToast("لا توجد بيانات لتصديرها", "error");
+                return;
+            }
+
+            // إضافة BOM لدعم اللغة العربية في برنامج Excel
+            let csvContent = "\uFEFF";
+            csvContent += `تقرير الحضور والغياب الجامعي\n`;
+            csvContent += `المرحلة:,${stageText},المادة:,${subjectText},التاريخ:,${date}\n\n`;
+            csvContent += `ت,الرقم الجامعي,اسم الطالب,حالة الحضور,إجمالي الغيابات في المادة\n`;
+
+            const statusLabels = {
+                present: 'حاضر',
+                absent: 'غائب',
+                excused: 'إجازة رسمية',
+                unmarked: 'غير مسجل'
+            };
+
+            stageStudents.forEach((student, idx) => {
+                const status = currentAttendanceMap[student.id] || 'unmarked';
+                const totalAbs = getStudentTotalAbsences(student.id, subjectSelect.value);
+                csvContent += `${idx + 1},"${student.universityId}","${student.name}",${statusLabels[status]},${totalAbs}\n`;
+            });
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.setAttribute("href", url);
+            link.setAttribute("download", `حضور_${stageText}_${subjectText}_${date}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            showToast("تم تحميل ملف التقرير بنجاح", "success");
+        };
+
+        // تشغيل النظام عند تحميل الصفحة
+        window.addEventListener('DOMContentLoaded', initFirebase);
+    </script>
+</body>
+</html>
